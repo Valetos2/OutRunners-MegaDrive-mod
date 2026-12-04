@@ -23,3 +23,8 @@ Fixed the TEST01 P1 identification check: MOVEA.W sign-extends the object pointe
 Known collision sound blocks10B22/10B48/10B6E/10B96/FB1E now check A3==FFFF8A00 and suppress only the command. Collision flags and animation continue. Sound440 filters P2 A2 context only for return PCsF106 (shoulder), EF12/EF32 (skid). Sound470 filters F238 (brake). P2-only passing-object command10C98 removed. Engine commands remain suppressed from TEST01.
 
 Instrumented direct68K routine tests: seven P1 cases issued commands0C,13,130C,0C00,1000; corresponding P2 cases issued0. These validate the known command paths, not every possible shared environmental sound. GST sound context is deliberately not used as evidence; tests restore a native donor state and execute the isolated handlers.
+
+## Bridge clipping (partial GS2 fix)
+Object renderer1024E used the anchor's X in128..448 to cull the entire object before processing its component sprites. Wide bridge halves (definitions14AC5C/14AC8C) therefore vanished while some of their pieces still covered the viewport. These two types now bypass the whole-object X test and retain normal per-sprite clipping at994. Distance/behind-camera culling remains.
+
+Disabling the emulator per-line sprite limit produced identical pixels in the sampled120-frame GS2 segment; it did not explain the missing portions in that segment. Inspection found discrete scale maps, with a center gap between some steps and no roof in the nearest map. A trial of repeating beam tiles was rejected because it displayed unsuitable graphics in the closest scale. No speculative beam graphics patch is included. Center gaps and scale-step jumping remain open.
