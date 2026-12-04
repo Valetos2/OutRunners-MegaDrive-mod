@@ -52,10 +52,10 @@ index 8f3aca8..621609c 100644
    if (reg[1] & 0x40)
    {
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index 91efcf2..b8c2d3a 100644
+index 91efcf2..ef5eb69 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
-@@ -4009,3 +4009,18 @@ void retro_run(void)
+@@ -4009,3 +4009,45 @@ void retro_run(void)
  }
  
  #undef  CHUNKSIZE
@@ -74,3 +74,30 @@ index 91efcf2..b8c2d3a 100644
 +
 +extern unsigned int debug_bg[];
 +void *retro_debug_bg(void){return debug_bg;}
++#undef fprintf
++/* Visual/68000 GST importer for regression tests. Audio context stays from donor. */
++static unsigned gst_le32(const unsigned char *p){return p[0]|p[1]<<8|p[2]<<16|p[3]<<24;}
++int retro_debug_gst(const unsigned char *p, unsigned size){
++ unsigned i;
++ if(size<0x22478 || memcmp(p,"GST",3))return 0;
++ for(i=0;i<65536;i++)work_ram[i^1]=p[0x2478+i];
++ fprintf(stderr,"GST RAM OK\n");
++ /* Import through the VDP ports to rebuild palettes, tile cache and sprite cache. */
++ vdp_68k_ctrl_r(0);
++ for(i=0;i<24;i++)vdp_68k_ctrl_w(0x8000|(i<<8)|p[0xfa+i]);
++ fprintf(stderr,"GST REGS OK\n");vdp_68k_ctrl_w(0x8100|(p[0xfb]&~0x40));vdp_68k_ctrl_w(0x8f02);
++ vdp_68k_ctrl_w(0x4000);vdp_68k_ctrl_w(0);
++ for(i=0;i<65536;i+=2)vdp_68k_data_w((p[0x12478+i]<<8)|p[0x12479+i]);
++ fprintf(stderr,"GST VRAM OK\n");vdp_68k_ctrl_w(0xc000);vdp_68k_ctrl_w(0);
++ for(i=0;i<128;i+=2)vdp_68k_data_w(p[0x112+i]|p[0x113+i]<<8);
++ vdp_68k_ctrl_w(0x4000);vdp_68k_ctrl_w(0x10);
++ for(i=0;i<80;i+=2)vdp_68k_data_w(p[0x192+i]|p[0x193+i]<<8);
++ vdp_68k_ctrl_w(0x8100|p[0xfb]);fprintf(stderr,"GST VDP OK\n");for(i=0;i<8;i++)m68k_set_reg(M68K_REG_D0+i,gst_le32(p+0x80+4*i));
++ for(i=0;i<8;i++)m68k_set_reg(M68K_REG_A0+i,gst_le32(p+0xa0+4*i));
++ m68k_set_reg(M68K_REG_SR,p[0xd0]|p[0xd1]<<8);
++ m68k_set_reg(M68K_REG_USP,gst_le32(p+0xd2));
++ m68k_set_reg(M68K_REG_ISP,gst_le32(p+0xd6));
++ m68k_set_reg(M68K_REG_PC,gst_le32(p+0xc8));
++ m68k.cycles=0;m68k.int_level=0;m68k.stopped=0;
++ return 1;
++}
