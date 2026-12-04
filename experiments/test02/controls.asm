@@ -1,5 +1,6 @@
 control_hook:
  jsr $884.w
+ jsr cheat_keys
  tst.b $ff827c
  beq.s .intro
  cmpi.l #$76b2,$ff809a

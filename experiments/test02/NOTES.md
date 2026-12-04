@@ -8,3 +8,10 @@
 
 ## C fast menu entry
 Global input hook352 still polls P1 and runs original object dispatch. C during SEGA intro3A78 blanks display and resets objects/VRAM via existing game routines; it initializes common HUD text scripts60/8060 and starts the normal71E8 menu loader. FlagFF827C defers opening Arcade/Original/Options via7D06 until76B2 confirms assets loaded. C during loader730A schedules the same action; C during unselected attract menu opens it directly. No forced jumps into a half-loaded menu. Tested C at30,120,360,600,900 frames after reset; visually inspected early SEGA and late attract results. Selection screens after entering the mode menu keep normal C behavior.
+
+## Pause cheat
+RAMFF827D enables cheat, FF827E arms release; cleared by race initializerAAF6. Only a complete A+B+C chord in P1 pause arms it; all three must then be released. Partial release does not activate. Leaving pause disarms an incomplete chord. One-way activation until next race (not a toggle).
+
+P1 timer decrement F3AA is bypassed while P2 timer continues. Checkpoints may still add time. Collision detection10AAC and special collision10B82 return only for P1; rival contactFA30 is skipped; P1 off-road/friction handlersF0B4/F0DE retain speed smoothing but skip speed penalties. Collision simulation for hidden AI against other objects remains enabled. Word address comparisons are required: LEA absolute-short produces FFFF8980, not00FF8980.
+
+Test: paused -> full chord held (flag0) -> partial release (flag0) -> all released (flag1) -> unpause; drove3000 frames holding accelerate+right on the shoulder. P1 reached431km/h, collision flag remained0; countdown remained35 then75 after checkpoint. This tests a shoulder route, not every collision object/car/finish.
