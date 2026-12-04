@@ -15,7 +15,7 @@ Mega CD (PAL) BRAM is located at: "/workspace/scratch/8d55c16fbe07/scd_E.brm".
 Sega CD (NTSC-U) BRAM is located at: "/workspace/scratch/8d55c16fbe07/scd_U.brm".
 Mega CD (NTSC-J) BRAM is located at: "/workspace/scratch/8d55c16fbe07/scd_J.brm".
 Sega/Mega CD RAM CART is located at: "".
-Loading 2116420 bytes...
+Loading 2116562 bytes...
 running {'pause': 0, 'cheat': 0, 'armed': 0, 'timer': 35, 'collision': 0}
 paused {'pause': 1, 'cheat': 0, 'armed': 0, 'timer': 35, 'collision': 0}
 chord held {'pause': 1, 'cheat': 0, 'armed': 1, 'timer': 35, 'collision': 0}

@@ -31,3 +31,8 @@ Disabling the emulator per-line sprite limit produced identical pixels in the sa
 
 ## Fast-entry follow-up
 Replaced the extra reset/clear path with the game's own intro-exit3AA2 ->3C9A ->3CAE path, with the waiting counter zeroed. The direct full-clear variant reached the mode list but lost parts of the common HUD initialization when invoked early. The native exit preserves required initialization and uses the existing fade/menu asset loader; pending FF827C still opens the mode list when loading finishes. Repeated early/late C tests show HUD initialization restored. This is a short transition plus actual loading, not an instantaneous jump during a VRAM transfer.
+
+## Final TEST02 validation
+Portable assembler build, standalone patch manifest and independent IPS application match SHA2567ed177f089b234b2a76902710ef0c992c0480bbaa5d02e7a4b5eb2214e752684 (2116562 bytes). Fresh Arcade/Original startup, five skip moments, six GST scene replays, negative chord tests,3000-frame cheat shoulder test and12000-frame normal automatic drive completed. Final sampled active VBlank endpoints: stageC<=15.00, stage8<=22.74, stage4<=36.77 scanlines (NTSC blank38). This sample is not a worst-case timing proof for all countries.
+
+Road-texture first-row scan over42 GST samples: GS1 minimum19, GS2 20, GS3 3, GS4 30, GS5 30, GS6 7 native rows. Nonzero plane-A scroll alone is not proof of road geometry: some top rows refer to other plane content. No exhaustive claim about exceeding the top edge is made.

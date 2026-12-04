@@ -17,7 +17,7 @@ def env(cmd,p):
  if cmd==10:return True
  if cmd==15:
   v=C.cast(p,C.POINTER(Var)).contents
-  vals={b'genesis_plus_gx_region_detect':b'ntsc-j',b'genesis_plus_gx_bios':b'disabled'}
+  vals={b'genesis_plus_gx_no_sprite_limit':os.environ.get('NO_SPRITE_LIMIT','disabled').encode(),b'genesis_plus_gx_region_detect':b'ntsc-j',b'genesis_plus_gx_bios':b'disabled'}
   if v.key in vals:v.value=vals[v.key];return True
   return False
  if cmd==16:return True

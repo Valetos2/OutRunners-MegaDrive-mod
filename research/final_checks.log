@@ -1,0 +1,20 @@
+Frontend supports RGB565 - will use that instead of XRGB1555.
+Game Genie ROM should be located at: "/workspace/scratch/8d55c16fbe07/ggenie.bin".
+Action Replay (Pro) ROM should be located at: "/workspace/scratch/8d55c16fbe07/areplay.bin".
+Sonic & Knuckles (2 MB) ROM should be located at: "/workspace/scratch/8d55c16fbe07/sk.bin".
+Sonic & Knuckles UPMEM (256 KB) ROM should be located at: "/workspace/scratch/8d55c16fbe07/sk2chip.bin".
+Mega Drive TMSS BOOTROM should be located at: "/workspace/scratch/8d55c16fbe07/bios_MD.bin".
+Game Gear TMSS BOOTROM should be located at: "/workspace/scratch/8d55c16fbe07/bios.gg".
+Master System (PAL) BOOTROM should be located at: "/workspace/scratch/8d55c16fbe07/bios_E.sms".
+Master System (NTSC-U) BOOTROM should be located at: "/workspace/scratch/8d55c16fbe07/bios_U.sms".
+Master System (NTSC-J) BOOTROM should be located at: "/workspace/scratch/8d55c16fbe07/bios_J.sms".
+Mega CD (PAL) BIOS should be located at: "/workspace/scratch/8d55c16fbe07/bios_CD_E.bin".
+Sega CD (NTSC-U) BIOS should be located at: "/workspace/scratch/8d55c16fbe07/bios_CD_U.bin".
+Mega CD (NTSC-J) BIOS should be located at: "/workspace/scratch/8d55c16fbe07/bios_CD_J.bin".
+Mega CD (PAL) BRAM is located at: "/workspace/scratch/8d55c16fbe07/scd_E.brm".
+Sega CD (NTSC-U) BRAM is located at: "/workspace/scratch/8d55c16fbe07/scd_U.brm".
+Mega CD (NTSC-J) BRAM is located at: "/workspace/scratch/8d55c16fbe07/scd_J.brm".
+Sega/Mega CD RAM CART is located at: "".
+Loading 2116562 bytes...
+PASS: outside pause and incomplete chords do not activate
+VBlank return lines: [36.63, 14.92, 22.51, 36.65, 14.92, 22.51, 36.65, 14.92, 22.49, 36.63, 14.92, 22.51]
