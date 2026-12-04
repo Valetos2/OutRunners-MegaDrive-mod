@@ -32,18 +32,20 @@ for src in source:lines += [f'move.l {src*4}(a0),(a2)+']
 for i in range(112):lines += ['move.l (a3)+,(a4)+']
 lines += ['rts']
 lines += ['sprite_dma:','move.w #$148,$ff8280','move.w #$148,$ff8288','jsr $510.w']+[f'dc.w ${int.from_bytes(base[i:i+2],chr(98)+chr(105)+chr(103)):04x}' for i in range(0xb4e4,0xb508,2)]+['jmp $526.w']
+lines += Path('work/controls.asm').read_text().splitlines()
 Path('work/mod.asm').write_text('\n'.join(l if l.endswith(':') else ' '+l for l in lines)+'\n')
 subprocess.run(['vasm/vasmm68k_mot','-m68000','-Fbin','-quiet','-L','work/mod.lst','-o','work/code.bin','work/mod.asm'],check=True)
 # vasm listing symbol table parse
 syms={}
 for l in Path('work/mod.lst').read_text().splitlines():
  p=l.split()
- if len(p)>=2 and p[1] in ['sprite_select','sprite_y','sprite_second','sprite_masks','vblank','main_update']:
+ if len(p)>=2 and p[1] in ['sprite_select','sprite_y','sprite_second','sprite_masks','vblank','main_update','control_hook']:
   try:syms[p[1]]=int(p[0],16)
   except:pass
 print(syms)
 b=bytearray(base)+Path('work/code.bin').read_bytes()
 def jmp(addr,label,size,op=0x4eb9):b[addr:addr+size]=struct.pack('>HI',op,syms[label])+b'\x4e\x71'*((size-6)//2)
+jmp(0x352,'control_hook',8)
 jmp(0xb498,'vblank',8,0x4ef9)
 # Expanded scroll is rebuilt after the stage8 road renderer, before stage4 upload.
 b[0xb59c:0xb5a4]=bytes.fromhex('4eb805264e754e71')
