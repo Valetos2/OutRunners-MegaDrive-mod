@@ -23,7 +23,7 @@ for name,buf in [('a',0xd100),('b',0xd300)]:
 lines += ['hint_end:','movem.l (sp)+,d0/a0','rte',
 'sprite_select:','movea.w 4(a1),a5','move.l $1c(a5),d0','cmpi.l #$b498,$ff808c','bne.s .done','cmpi.w #$f0,$28(a5)','bcs.s .done','moveq #0,d0','.done:','tst.l d0','rts',
 'sprite_y:','cmpi.l #$b498,$ff808c','bne.s .original','move.l d0,-(sp)','move.w $28(a5),d0','subi.w #128,d0','muls.w #200,d0','divs.w #88,d0','addi.w #128,d0',
-'cmpa.l #$ff8980,a5','bne.s .car_done','subi.w #10,d0','.car_done:',
+'cmpa.w #$8980,a5','bne.s .car_done','subi.w #16,d0','.car_done:',
 'move.w d0,(a0)','move.l (sp)+,d0','add.w d1,(a0)+','rts','.original:','move.w $28(a5),(a0)','add.w d1,(a0)+','rts',
 'sprite_second:','cmpi.l #$b498,$ff808c','beq.s .skip','move.l $20(a5),d0','rts','.skip:','moveq #0,d0','rts',
 'sprite_masks:','move.w #$d8,$ff8280','move.w #$d8,$ff8288','cmpi.l #$b498,$ff808c','bne.s .done','move.w #$148,$ff8280','move.w #$148,$ff8288','.done:','jmp $8e4.w']

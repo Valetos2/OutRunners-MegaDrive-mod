@@ -15,3 +15,6 @@ RAMFF827D enables cheat, FF827E arms release; cleared by race initializerAAF6. O
 P1 timer decrement F3AA is bypassed while P2 timer continues. Checkpoints may still add time. Collision detection10AAC and special collision10B82 return only for P1; rival contactFA30 is skipped; P1 off-road/friction handlersF0B4/F0DE retain speed smoothing but skip speed penalties. Collision simulation for hidden AI against other objects remains enabled. Word address comparisons are required: LEA absolute-short produces FFFF8980, not00FF8980.
 
 Test: paused -> full chord held (flag0) -> partial release (flag0) -> all released (flag1) -> unpause; drove3000 frames holding accelerate+right on the shoulder. P1 reached431km/h, collision flag remained0; countdown remained35 then75 after checkpoint. This tests a shoulder route, not every collision object/car/finish.
+
+## Player sprite lift
+Fixed the TEST01 P1 identification check: MOVEA.W sign-extends the object pointer, so CMPA.L #00FF8980 never matched. It now uses CMPA.W #8980. The sprite anchor is raised16 output pixels (TEST01's intended10-pixel adjustment had not executed). Only the Y value written into the SAT changes; object world coordinates, collision widths and physics routines are untouched. Fresh-boot race screenshot verified with full car above HUD. This is a chosen test offset, not a measured exact arcade match.
