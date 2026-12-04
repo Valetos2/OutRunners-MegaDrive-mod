@@ -34,19 +34,28 @@ lines += ['rts']
 lines += ['sprite_dma:','move.w #$148,$ff8280','move.w #$148,$ff8288','jsr $510.w']+[f'dc.w ${int.from_bytes(base[i:i+2],chr(98)+chr(105)+chr(103)):04x}' for i in range(0xb4e4,0xb508,2)]+['jmp $526.w']
 lines += Path('work/controls.asm').read_text().splitlines()
 lines += Path('work/cheat.asm').read_text().splitlines()
+lines += Path('work/sound.asm').read_text().splitlines()
 Path('work/mod.asm').write_text('\n'.join(l if l.endswith(':') else ' '+l for l in lines)+'\n')
 subprocess.run(['vasm/vasmm68k_mot','-m68000','-Fbin','-quiet','-L','work/mod.lst','-o','work/code.bin','work/mod.asm'],check=True)
 # vasm listing symbol table parse
 syms={}
 for l in Path('work/mod.lst').read_text().splitlines():
  p=l.split()
- if len(p)>=2 and p[1] in ['sprite_select','sprite_y','sprite_second','sprite_masks','vblank','main_update','control_hook','race_init','timer_hook','collision_hook','special_hook','rival_hook','friction_hook','edge_hook']:
+ if len(p)>=2 and p[1] in ['sprite_select','sprite_y','sprite_second','sprite_masks','vblank','main_update','control_hook','race_init','timer_hook','collision_hook','special_hook','rival_hook','friction_hook','edge_hook','collision_sound','hard_collision_sound','special_collision_sound','rival_sound','sound440','sound470']:
   try:syms[p[1]]=int(p[0],16)
   except:pass
 print(syms)
 b=bytearray(base)+Path('work/code.bin').read_bytes()
 def jmp(addr,label,size,op=0x4eb9):b[addr:addr+size]=struct.pack('>HI',op,syms[label])+b'\x4e\x71'*((size-6)//2)
 jmp(0x352,'control_hook',8)
+jmp(0x10b22,'collision_sound',16)
+jmp(0x10b48,'collision_sound',16)
+jmp(0x10b6e,'hard_collision_sound',16)
+jmp(0x10b96,'special_collision_sound',24)
+jmp(0xfb1e,'rival_sound',16)
+jmp(0x440,'sound440',10,0x4ef9)
+jmp(0x470,'sound470',10,0x4ef9)
+b[0x10c98:0x10c9c]=bytes.fromhex('4e714e71')
 jmp(0xaaf6,'race_init',8)
 jmp(0xf3aa,'timer_hook',10,0x4ef9)
 jmp(0x10aac,'collision_hook',8,0x4ef9)

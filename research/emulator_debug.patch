@@ -1,19 +1,23 @@
 diff --git a/core/m68k/m68kcpu.c b/core/m68k/m68kcpu.c
-index 07d2514..e1d6e9b 100644
+index 07d2514..359eee8 100644
 --- a/core/m68k/m68kcpu.c
 +++ b/core/m68k/m68kcpu.c
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,8 @@
++unsigned int debug_stop_pc=0;
++unsigned int watch_addr=0,watch_prev=0,watch_pc=0,watch_count=0,watch_log[32768];
 +extern unsigned char work_ram[];
 +extern unsigned short v_counter;
 +unsigned int test_trace[12288], test_count=0, test_enabled=0;
  /* ======================================================================== */
  /*                            MAIN 68K CORE                                 */
  /* ======================================================================== */
-@@ -296,6 +299,7 @@ void m68k_run(unsigned int cycles)
+@@ -296,6 +301,9 @@ void m68k_run(unsigned int cycles)
        cpu_hook(HOOK_M68K_E, 0, REG_PC, 0);
  #endif
  
 +    if(test_enabled && test_count<4096 && (REG_PC==0x368 || REG_PC==0x398 || REG_PC==0x200000 || REG_PC==0xffc800 || REG_PC==0xace0)) { test_trace[test_count*3]=REG_PC;test_trace[test_count*3+1]=m68k.cycles;test_trace[test_count*3+2]=((unsigned short*)(work_ram+0x8098))[0];test_count++; }
++    if(watch_addr){unsigned val=((unsigned short*)(work_ram+watch_addr))[0];if(val!=watch_prev&&watch_count<8192){watch_log[watch_count*4]=watch_pc;watch_log[watch_count*4+1]=val;watch_log[watch_count*4+2]=REG_PC;watch_log[watch_count*4+3]=((unsigned short*)(work_ram+0x8988))[0];watch_count++;watch_prev=val;}watch_pc=REG_PC;}
++    if(debug_stop_pc && REG_PC==debug_stop_pc){break;}
      /* Decode next instruction */
      REG_IR = m68ki_read_imm_16();
  
@@ -52,10 +56,10 @@ index 8f3aca8..621609c 100644
    if (reg[1] & 0x40)
    {
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index 91efcf2..e36e2b1 100644
+index 91efcf2..983de08 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
-@@ -4009,3 +4009,47 @@ void retro_run(void)
+@@ -4009,3 +4009,63 @@ void retro_run(void)
  }
  
  #undef  CHUNKSIZE
@@ -103,3 +107,19 @@ index 91efcf2..e36e2b1 100644
 +}
 +
 +void retro_debug_resume_loop(void){m68k_set_reg(M68K_REG_PC,0x34e);m68k_set_reg(M68K_REG_SR,0x2300);m68k_set_reg(M68K_REG_A7,0xff0080);m68k_set_reg(M68K_REG_A6,0xc00000);work_ram[0x8098]=0;work_ram[0x8099]=0;}
++
++extern unsigned int watch_addr,watch_prev,watch_pc,watch_count,watch_log[];
++void retro_debug_watch_start(unsigned int a){watch_addr=a;watch_prev=((unsigned short*)(work_ram+a))[0];watch_count=0;watch_pc=0;}
++void *retro_debug_watch(void){watch_addr=0;return watch_log;}
++unsigned int retro_debug_watch_count(void){return watch_count;}
++
++extern unsigned int debug_stop_pc;
++unsigned int retro_debug_sound_call(unsigned int pc,unsigned int object,unsigned int ret){
++ m68k_set_reg(M68K_REG_SR,0x2700);m68k_set_reg(M68K_REG_A7,0xff7fc0);
++ work_ram[0x7fc0^1]=ret>>24;work_ram[0x7fc1^1]=ret>>16;work_ram[0x7fc2^1]=ret>>8;work_ram[0x7fc3^1]=ret;
++ m68k_set_reg(M68K_REG_A2,0xffff0000|object);m68k_set_reg(M68K_REG_A3,0xffff0000|object);
++ m68k_set_reg(M68K_REG_A5,0xffff9000);m68k_set_reg(M68K_REG_D0,0x10);
++ work_ram[0x9039^1]=0x13;zram[0x1c01]=0;zram[0x1c02]=0;zram[0x1c19]=0;
++ m68k_set_reg(M68K_REG_PC,pc);debug_stop_pc=ret;m68k_run(m68k.cycles+100000);debug_stop_pc=0;
++ return (zram[0x1c01]<<8)|zram[0x1c02];
++}

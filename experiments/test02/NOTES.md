@@ -18,3 +18,8 @@ Test: paused -> full chord held (flag0) -> partial release (flag0) -> all releas
 
 ## Player sprite lift
 Fixed the TEST01 P1 identification check: MOVEA.W sign-extends the object pointer, so CMPA.L #00FF8980 never matched. It now uses CMPA.W #8980. The sprite anchor is raised16 output pixels (TEST01's intended10-pixel adjustment had not executed). Only the Y value written into the SAT changes; object world coordinates, collision widths and physics routines are untouched. Fresh-boot race screenshot verified with full car above HUD. This is a chosen test offset, not a measured exact arcade match.
+
+## P2 effects suppression
+Known collision sound blocks10B22/10B48/10B6E/10B96/FB1E now check A3==FFFF8A00 and suppress only the command. Collision flags and animation continue. Sound440 filters P2 A2 context only for return PCsF106 (shoulder), EF12/EF32 (skid). Sound470 filters F238 (brake). P2-only passing-object command10C98 removed. Engine commands remain suppressed from TEST01.
+
+Instrumented direct68K routine tests: seven P1 cases issued commands0C,13,130C,0C00,1000; corresponding P2 cases issued0. These validate the known command paths, not every possible shared environmental sound. GST sound context is deliberately not used as evidence; tests restore a native donor state and execute the isolated handlers.
