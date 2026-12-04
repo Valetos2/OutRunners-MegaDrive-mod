@@ -1,0 +1,12 @@
+*.bin
+*.smd
+*.mdrom
+*.gen
+*.rom
+*.zip
+*.gs[0-9]
+*.state
+*.ram
+__pycache__/
+local/
+build/
