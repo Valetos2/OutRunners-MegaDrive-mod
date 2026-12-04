@@ -52,10 +52,10 @@ index 8f3aca8..621609c 100644
    if (reg[1] & 0x40)
    {
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index 91efcf2..ef5eb69 100644
+index 91efcf2..e36e2b1 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
-@@ -4009,3 +4009,45 @@ void retro_run(void)
+@@ -4009,3 +4009,47 @@ void retro_run(void)
  }
  
  #undef  CHUNKSIZE
@@ -101,3 +101,5 @@ index 91efcf2..ef5eb69 100644
 + m68k.cycles=0;m68k.int_level=0;m68k.stopped=0;
 + return 1;
 +}
++
++void retro_debug_resume_loop(void){m68k_set_reg(M68K_REG_PC,0x34e);m68k_set_reg(M68K_REG_SR,0x2300);m68k_set_reg(M68K_REG_A7,0xff0080);m68k_set_reg(M68K_REG_A6,0xc00000);work_ram[0x8098]=0;work_ram[0x8099]=0;}

@@ -1,0 +1,7 @@
+# TEST02 rendering checkpoint (not a released ROM)
+
+- Expanded horizontal scroll and a snapshot of vertical scroll are now generated together after VBlank stage8 work, for the pending buffer only. The first prototype copied horizontal scroll early in main while reading live vertical tables later, allowing mixed generations. HINT reads frozen VS snapshots FFD100 / FFD300; expanded HS stays FFC900 / FFCD00.
+- Both planes currently use the same source-row mapping (88 to200). This removes the hard-coded40-line flat-sky replacement and aligns sampling, but stretches the background. This is a temporary projection experiment, not final arcade geometry.
+- Fresh boot/race verified. Sample VBlank endpoints: stageC14.90 lines, stage8 22.76, stage4 36.79 (38-line blank). In GST5 sampled frame, all200 rendered road lines matched both selected frozen scroll buffers.
+- This does NOT establish all reported visual defects fixed. Fork horizon discrepancy and stretched/stepped edges still visible; GS1/GS6 require further isolation. Bridge fragmentation not fixed.
+- Updated GST importer resumes at main loop34E / SPFF0080 rather than at an arbitrary mid-render instruction, because GST does not restore all pending VDP transaction state. For changed injected code, HINT/table pointers are rebound before running. It is scene reproduction, not cycle-exact original-state continuation. Sound state remains donor-only.
