@@ -1,0 +1,35 @@
+{
+  "sha256": [
+    "1879ba5d9497a609c38ba8b0798d2c4f7a52408d9646427cf26107ed4648907d",
+    "abe4e8cb6c853f9d33ee48654eb6c7f98fcc5ecc76aebef1059a24b570799480"
+  ],
+  "sizes": [
+    2097152,
+    2097152
+  ],
+  "equal_bytes_at_same_offset": 1702399,
+  "large_common_region_start": "0x67a04",
+  "large_common_region_length": 1672700,
+  "different_bytes_in_common_region": 12,
+  "different_runs": [
+    [
+      "0xf007b",
+      "0xf0081",
+      6
+    ],
+    [
+      "0x1966f4",
+      "0x1966f6",
+      2
+    ],
+    [
+      "0x196770",
+      "0x196774",
+      4
+    ]
+  ],
+  "finish_text": [
+    "GOAL",
+    "FINISH"
+  ]
+}
