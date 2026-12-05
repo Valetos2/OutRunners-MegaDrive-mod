@@ -1,0 +1,80 @@
+change_view:
+ movem.l d0-d7/a0-a6,-(sp)
+ move.w sr,-(sp)
+ ori.w #$700,sr
+ move.w #$8004,$c00004
+ move.w #$8134,$c00004
+ move.b d0,$ff827f
+ ; Recreate the original RAM HINT program only when returning to split view.
+ cmpi.b #2,d0
+ bne.s .full
+ movem.l $ff810a,d0-d5
+ movem.l d0-d5,-(sp)
+ clr.l $ff8114
+ clr.l $ff8118
+ clr.l $ff811c
+ move.l #$4fe4e,$ff810a
+ move.l #$ffc800,$ff810e
+ move.w #$2380,$ff8112
+ jsr $c00.w
+ movem.l (sp)+,d0-d5
+ movem.l d0-d5,$ff810a
+ move.w #$d8,$ff8280
+ move.w #$d8,$ff8288
+ bra.s .setup
+.full:
+ move.w #$4ef9,$ffc800
+ move.l #hint,$ffc802
+ move.l #table_a,$ffc808
+ move.w #$148,$ff8280
+ move.w #$148,$ff8288
+.setup:
+ move.w #$8a00,$c00004
+ ; VBlank re-enables display after final upload. HINT stays disabled until then.
+ move.b #1,$ff8277
+ jsr $8e4.w
+ jsr $510.w
+ clr.b $a01c0b
+ clr.b $a01c0d
+ jsr $526.w
+ move.w (sp)+,sr
+ movem.l (sp)+,d0-d7/a0-a6
+ rts
+native_vblank:
+ move.l #$40000010,4(a6)
+ jsr $b4a0.l
+ cmpi.w #4,$ff8098
+ bne.s .done
+ move.w #$8014,4(a6)
+ move.w #$8174,4(a6)
+ clr.b $ff8277
+.done:
+ rts
+native_scroll:
+ cmpi.b #2,$ff827f
+ bne.s .full
+ tst.b $ff81f1
+ beq.s .b
+ jmp $b5a4.l
+.b:
+ jmp $b5fc.l
+.full:
+ jmp $526.w
+stage_sprite_dma:
+ cmpi.b #2,$ff827f
+ bne.s .skip
+ jsr original_sat_dma
+.skip:
+ jmp $b508.l
+stage_p1_dma:
+ cmpi.b #1,$ff827f
+ beq.s .skip
+ jsr original_p1_dma
+.skip:
+ jmp $b54c.l
+stage_p2_dma:
+ tst.b $ff827f
+ beq.s .skip
+ jsr original_p2_dma
+.skip:
+ jmp $b590.l

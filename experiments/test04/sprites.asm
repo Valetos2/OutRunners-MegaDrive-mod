@@ -1,0 +1,144 @@
+; 8270/71 are temporary classification, set once per object.
+sprite_select:
+ movea.w 4(a1),a5
+ cmpi.l #$b498,$ff808c
+ bne.w .normal
+ cmpi.b #2,$ff827f
+ beq.w .normal
+ clr.w $ff8270
+ move.l (a5),d0
+ cmpi.l #$5b08e,d0
+ bcs.s .ordinary
+ cmpi.l #$60822,d0
+ bcc.s .ordinary
+ move.b #1,$ff8270
+ cmpi.l #$5dc3e,d0
+ bcs.s .selected
+ move.b #1,$ff8271
+ bra.s .selected
+.ordinary:
+ cmpa.w #$8980,a5
+ beq.s .p1car
+ cmpa.w #$89c0,a5
+ beq.s .p1car
+ cmpa.w #$8a00,a5
+ beq.s .p2car
+ cmpa.w #$8a40,a5
+ beq.s .p2car
+ cmpa.w #$8a80,a5
+ beq.s .rival
+ cmpa.w #$8ac0,a5
+ bcs.s .selected
+ move.b $32(a5),d0
+ andi.b #1,d0
+ move.b d0,$ff8271
+ bra.s .selected
+.rival:
+ cmpi.w #$f0,$28(a5)
+ bcs.s .selected
+ move.b #1,$ff8271
+ bra.s .selected
+.p1car:
+ tst.l $ff89e0
+ beq.s .selected
+ move.b #1,$ff8270
+ bra.s .selected
+.p2car:
+ move.b #1,$ff8271
+ tst.l $ff8a60
+ beq.s .selected
+ move.b #1,$ff8270
+.selected:
+ move.b $ff827f,d0
+ cmp.b $ff8271,d0
+ bne.s .hide
+.normal:
+ move.l $1c(a5),d0
+ rts
+.hide:
+ moveq #0,d0
+ rts
+sprite_second:
+ cmpi.l #$b498,$ff808c
+ bne.s .normal
+ cmpi.b #2,$ff827f
+ beq.s .normal
+ move.b $ff827f,d0
+ cmp.b $ff8271,d0
+ bne.s .hide
+ ; Ordinary world objects use only primary mappings; secondary can be real
+ ; parts of ending actors / parked cars, which must stay visible.
+ tst.b $ff8270
+ beq.s .hide
+.normal:
+ move.l $20(a5),d0
+ rts
+.hide:
+ moveq #0,d0
+ rts
+sprite_y:
+ cmpi.l #$b498,$ff808c
+ bne.s .original
+ cmpi.b #2,$ff827f
+ beq.s .original
+ move.l d0,-(sp)
+ move.w $28(a5),d0
+ bsr project_y
+ move.w d0,(a0)
+ move.l (sp)+,d0
+ add.w d1,(a0)+
+ rts
+.original:
+ move.w $28(a5),(a0)
+ add.w d1,(a0)+
+ rts
+sprite_y_second:
+ cmpi.l #$b498,$ff808c
+ bne.s .original
+ cmpi.b #2,$ff827f
+ beq.s .original
+ movem.l d0/d2,-(sp)
+ move.w $2a(a5),d0
+ cmpi.w #4,d0
+ bcs.s .store
+ moveq #0,d2
+ tst.l $1c(a5)
+ beq.s .project
+ cmpi.w #4,$28(a5)
+ bcs.s .project
+ move.w d0,d2
+ sub.w $28(a5),d2
+ move.w $28(a5),d0
+.project:
+ bsr project_y
+ add.w d2,d0
+.store:
+ move.w d0,(a0)
+ movem.l (sp)+,d0/d2
+ add.w d1,(a0)+
+ rts
+.original:
+ move.w $2a(a5),(a0)
+ add.w d1,(a0)+
+ rts
+project_y:
+ cmpi.w #4,d0
+ bcs.s .done
+ subi.w #128,d0
+ tst.b $ff8271
+ beq.s .scale
+ subi.w #112,d0
+.scale:
+ muls.w #200,d0
+ divs.w #88,d0
+ addi.w #128,d0
+ tst.b $ff8270
+ bne.s .lift
+ cmpa.w #$8980,a5
+ beq.s .lift
+ cmpa.w #$8a00,a5
+ bne.s .done
+.lift:
+ subi.w #16,d0
+.done:
+ rts
