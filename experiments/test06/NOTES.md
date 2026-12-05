@@ -1,0 +1,9 @@
+# TEST06 work in progress
+
+1. Fullscreen SAT previously uploaded at stage 8 while new car tiles uploaded at stage 4, producing torn car poses on steering. SAT now uploads with graphics at stage 4, as native. HScroll/VScroll expansion moved to stage 8; native bank selection accounts for pause suppressing the stage-4 bank toggle. Sample VBlank stage 8 <=22.88 lines, stage 4 <=26.81 lines, below 38 NTSC lines.
+2. Overhead object routine 102A0 uses LSR after a negative difference, leaving bit 15 in raw Y. Native VDP ignores high Y bits, but fullscreen projection scaled them. Mask raw Y to 9 bits before projection. Applies to primary/secondary projection, not only one billboard.
+3. Y toggles foreground A background scaling; Z toggles rear B background scaling. Background tile rows 112..183 / 184..255 are transformed, road rows 256+ and HUD preserved. Four HINT table groups. Precomputed unscaled buffers A D500/D700, B D900/DB00; common ROM lookup tables. Initialize both banks on mode/camera change. 8276 bits 1=A, 0=B. Three new scenes × two cameras × four combinations passed road/HUD/HScroll checks.
+4. SRAM: odd bus 300001..3001FF, no ROM overlap. Two versioned 128-byte slots, CRC16-CCITT, sequence numbers and signature committed last. Payload 8000..803B (10 native name/time records) and 807F bits 0/1 (unlock groups). Cold default init hook 334; event hooks at A4B0, AEDA, 649D6 and 60D2C. No SRAM polling per video frame. X only at main three-item menu resets records/unlocks and plays native SFX 08. Options and view choices are not persisted.
+5. P2 remains unable to join. A restricted poll exposes only P2's configured music button, so the native two-pad Jingle Bells secret remains possible. All other P2 held bits and edges are masked.
+
+Pending final integration tests, regional report update and packaging. ROMs and savestates are private inputs, not committed.
