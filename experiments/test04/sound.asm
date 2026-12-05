@@ -37,6 +37,8 @@ sound440:
  cmpi.l #$ef12,(sp)
  beq.s .filter
  cmpi.l #$ef32,(sp)
+ beq.s .filter
+ cmpi.l #$f696,(sp)
  bne.s .normal
 .filter:
  bsr audio_a2
@@ -51,10 +53,31 @@ sound440:
 .done:
  rts
 sound470:
+ cmpi.l #$f60e,(sp)
+ beq.w .filter
+ cmpi.l #$f634,(sp)
+ beq.w .filter
+ cmpi.l #$f662,(sp)
+ beq.w .filter
+ cmpi.l #$f6c0,(sp)
+ beq.w .filter
+ cmpi.l #$f6fc,(sp)
+ beq.w .filter
  cmpi.l #$f238,(sp)
  beq.s .filter
  cmpi.l #$10c9c,(sp)
  beq.s .p2
+ cmpi.l #$10c5a,(sp)
+ beq.s .p1
+ cmpi.l #$1041a,(sp)
+ bne.s .normal
+ cmpi.b #2,$ff827f
+ beq.s .normal
+ btst #0,$32(a0)
+ bne.s .p2
+.p1:
+ cmpi.b #1,$ff827f
+ beq.s .done
  bra.s .normal
 .p2:
  tst.b $ff827f

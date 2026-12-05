@@ -51,7 +51,28 @@ sprite_select:
 .selected:
  move.b $ff827f,d0
  cmp.b $ff8271,d0
- bne.s .hide
+ bne.w .hide
+ move.w $28(a5),d0
+ bsr project_y
+ move.w d0,$ff8272
+ tst.b $ff8270
+ beq.s .normal
+ tst.l $20(a5)
+ beq.s .normal
+ move.w $2a(a5),d0
+ cmpi.w #4,d0
+ bcs.s .second_store
+ tst.l $1c(a5)
+ beq.s .second_project
+ cmpi.w #4,$28(a5)
+ bcs.s .second_project
+ sub.w $28(a5),d0
+ add.w $ff8272,d0
+ bra.s .second_store
+.second_project:
+ bsr project_y
+.second_store:
+ move.w d0,$ff8274
 .normal:
  move.l $1c(a5),d0
  rts
@@ -81,11 +102,7 @@ sprite_y:
  bne.s .original
  cmpi.b #2,$ff827f
  beq.s .original
- move.l d0,-(sp)
- move.w $28(a5),d0
- bsr project_y
- move.w d0,(a0)
- move.l (sp)+,d0
+ move.w $ff8272,(a0)
  add.w d1,(a0)+
  rts
 .original:
@@ -97,24 +114,7 @@ sprite_y_second:
  bne.s .original
  cmpi.b #2,$ff827f
  beq.s .original
- movem.l d0/d2,-(sp)
- move.w $2a(a5),d0
- cmpi.w #4,d0
- bcs.s .store
- moveq #0,d2
- tst.l $1c(a5)
- beq.s .project
- cmpi.w #4,$28(a5)
- bcs.s .project
- move.w d0,d2
- sub.w $28(a5),d2
- move.w $28(a5),d0
-.project:
- bsr project_y
- add.w d2,d0
-.store:
- move.w d0,(a0)
- movem.l (sp)+,d0/d2
+ move.w $ff8274,(a0)
  add.w d1,(a0)+
  rts
 .original:
