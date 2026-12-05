@@ -12,3 +12,7 @@
 TEST04 добавляет Mode для вида соперника со звуком, X для исходного разделённого рендера, немедленную смену музыки и исправления концовки на штатном финише. Подвисание объектов, боковые фрагменты дороги, интерполяция и SRAM остаются в плане.
 
 `source/` сохраняет воспроизводимую основу TEST01; для текущей версии используйте releases/TEST04. `generate_local.py` — исторические рабочие генераторы с путями сессии, переносимый вход — `build.py`. `research/` содержит инструментирование эмулятора и тесты; GST-файлы пользователя и игровые ROM остаются локальными.
+
+## TEST05
+
+[Download/build instructions](releases/TEST05/README_RU.md): split HUD scroll fix, current-country Mega Radio selection and Z background-only scaling toggle. [JP/US comparison](research/test05/REGIONS_RU.md). [Validation and limitations](research/test05/VALIDATION.md).
