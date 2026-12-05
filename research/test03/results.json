@@ -1,0 +1,146 @@
+[
+  {
+    "car_id": 0,
+    "outcome": "win",
+    "original_frames": 408,
+    "original_complete": true,
+    "mod_frames": 473,
+    "mod_complete": true
+  },
+  {
+    "car_id": 0,
+    "outcome": "loss",
+    "original_frames": 498,
+    "original_complete": true,
+    "mod_frames": 577,
+    "mod_complete": true
+  },
+  {
+    "car_id": 1,
+    "outcome": "win",
+    "original_frames": 441,
+    "original_complete": true,
+    "mod_frames": 480,
+    "mod_complete": true
+  },
+  {
+    "car_id": 1,
+    "outcome": "loss",
+    "original_frames": 339,
+    "original_complete": true,
+    "mod_frames": 370,
+    "mod_complete": true
+  },
+  {
+    "car_id": 2,
+    "outcome": "win",
+    "original_frames": 507,
+    "original_complete": true,
+    "mod_frames": 577,
+    "mod_complete": true
+  },
+  {
+    "car_id": 2,
+    "outcome": "loss",
+    "original_frames": 507,
+    "original_complete": true,
+    "mod_frames": 573,
+    "mod_complete": true
+  },
+  {
+    "car_id": 3,
+    "outcome": "win",
+    "original_frames": 447,
+    "original_complete": true,
+    "mod_frames": 506,
+    "mod_complete": true
+  },
+  {
+    "car_id": 3,
+    "outcome": "loss",
+    "original_frames": 468,
+    "original_complete": true,
+    "mod_frames": 520,
+    "mod_complete": true
+  },
+  {
+    "car_id": 4,
+    "outcome": "win",
+    "original_frames": 330,
+    "original_complete": true,
+    "mod_frames": 384,
+    "mod_complete": true
+  },
+  {
+    "car_id": 4,
+    "outcome": "loss",
+    "original_frames": 807,
+    "original_complete": true,
+    "mod_frames": 928,
+    "mod_complete": true
+  },
+  {
+    "car_id": 5,
+    "outcome": "win",
+    "original_frames": 888,
+    "original_complete": true,
+    "mod_frames": 982,
+    "mod_complete": true
+  },
+  {
+    "car_id": 5,
+    "outcome": "loss",
+    "original_frames": 654,
+    "original_complete": true,
+    "mod_frames": 711,
+    "mod_complete": true
+  },
+  {
+    "car_id": 6,
+    "outcome": "win",
+    "original_frames": 435,
+    "original_complete": true,
+    "mod_frames": 481,
+    "mod_complete": true
+  },
+  {
+    "car_id": 6,
+    "outcome": "loss",
+    "original_frames": 405,
+    "original_complete": true,
+    "mod_frames": 443,
+    "mod_complete": true
+  },
+  {
+    "car_id": 7,
+    "outcome": "win",
+    "original_frames": 615,
+    "original_complete": true,
+    "mod_frames": 678,
+    "mod_complete": true
+  },
+  {
+    "car_id": 7,
+    "outcome": "loss",
+    "original_frames": 225,
+    "original_complete": true,
+    "mod_frames": 254,
+    "mod_complete": true
+  },
+  {
+    "car_id": 8,
+    "outcome": "win",
+    "original_frames": 399,
+    "original_complete": true,
+    "mod_frames": 436,
+    "mod_complete": true
+  },
+  {
+    "car_id": 8,
+    "outcome": "loss",
+    "original_frames": 342,
+    "original_complete": true,
+    "mod_frames": 370,
+    "mod_complete": true
+  }
+]
