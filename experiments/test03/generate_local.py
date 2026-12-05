@@ -20,19 +20,15 @@ for name,buf in [('a',0xd100),('b',0xd300)]:
   s=source[y];delta=(s-y)&65535;sb=source_b[y];db=(sb-y)&65535
   lines += [f'line_{name}_{y}:','move.l #$40000010,4(a6)',f'move.w $ffff{buf+s*4:04x}.w,d0',f'addi.w #${delta:04x},d0','swap d0',f'move.w $ffff{buf+sb*4+2:04x}.w,d0',f'addi.w #${db:04x},d0','move.l d0,(a6)','movem.l (sp)+,d0/a0','rte']
  lines += []
-lines += ['hint_end:','movem.l (sp)+,d0/a0','rte',
-'sprite_select:','movea.w 4(a1),a5','move.l $1c(a5),d0','cmpi.l #$b498,$ff808c','bne.s .done','cmpi.w #$f0,$28(a5)','bcs.s .done','moveq #0,d0','.done:','tst.l d0','rts',
-'sprite_y:','cmpi.l #$b498,$ff808c','bne.s .original','move.l d0,-(sp)','move.w $28(a5),d0','subi.w #128,d0','muls.w #200,d0','divs.w #88,d0','addi.w #128,d0',
-'cmpa.w #$8980,a5','bne.s .car_done','subi.w #16,d0','.car_done:',
-'move.w d0,(a0)','move.l (sp)+,d0','add.w d1,(a0)+','rts','.original:','move.w $28(a5),(a0)','add.w d1,(a0)+','rts',
-'sprite_second:','cmpi.l #$b498,$ff808c','beq.s .skip','move.l $20(a5),d0','rts','.skip:','moveq #0,d0','rts',
-'sprite_masks:','move.w #$d8,$ff8280','move.w #$d8,$ff8288','cmpi.l #$b498,$ff808c','bne.s .done','move.w #$148,$ff8280','move.w #$148,$ff8288','.done:','jmp $8e4.w']
+lines += ['hint_end:','movem.l (sp)+,d0/a0','rte']
+lines += Path('work/sprites03.asm').read_text().splitlines()
 lines += ['main_update:','lea $fff200,a0','lea $ffc900,a2','lea $fff580,a3','lea $ffd100,a4','tst.b $ff81f1','bne.s .copy','lea $fff900,a0','lea $ffcd00,a2','lea $fffc80,a3','lea $ffd300,a4','.copy:']
 for src in dict.fromkeys(source):
  lines += [f'move.l {src*4}(a0),d0']+['move.l d0,(a2)+']*source.count(src)
 for i in range(112):lines += ['move.l (a3)+,(a4)+']
 lines += ['rts']
 lines += ['sprite_dma:','move.w #$148,$ff8280','move.w #$148,$ff8288','jsr $510.w']+[f'dc.w ${int.from_bytes(base[i:i+2],chr(98)+chr(105)+chr(103)):04x}' for i in range(0xb4e4,0xb508,2)]+['jmp $526.w']
+lines += Path('work/extended03.asm').read_text().splitlines()
 lines += Path('work/controls.asm').read_text().splitlines()
 lines += Path('work/cheat.asm').read_text().splitlines()
 lines += Path('work/sound.asm').read_text().splitlines()
@@ -43,12 +39,13 @@ subprocess.run(['vasm/vasmm68k_mot','-m68000','-Fbin','-quiet','-L','work/mod.ls
 syms={}
 for l in Path('work/mod.lst').read_text().splitlines():
  p=l.split()
- if len(p)>=2 and p[1] in ['sprite_select','sprite_y','sprite_second','sprite_masks','vblank','main_update','control_hook','race_init','timer_hook','collision_hook','special_hook','rival_hook','friction_hook','edge_hook','collision_sound','hard_collision_sound','special_collision_sound','rival_sound','sound440','sound470','bridge_clip']:
+ if len(p)>=2 and p[1] in ['sprite_select','sprite_y','sprite_second','sprite_masks','vblank','main_update','control_hook','race_init','timer_hook','collision_hook','special_hook','rival_hook','friction_hook','edge_hook','collision_sound','hard_collision_sound','special_collision_sound','rival_sound','sound440','sound470','bridge_clip','sprite_y_second','checkpoint_sound']:
   try:syms[p[1]]=int(p[0],16)
   except:pass
 print(syms)
 b=bytearray(base)+Path('work/code.bin').read_bytes()
 def jmp(addr,label,size,op=0x4eb9):b[addr:addr+size]=struct.pack('>HI',op,syms[label])+b'\x4e\x71'*((size-6)//2)
+jmp(0x1972,'checkpoint_sound',10,0x4ef9)
 jmp(0x1024e,'bridge_clip',16,0x4ef9)
 jmp(0x352,'control_hook',8)
 jmp(0x10b22,'collision_sound',16)
@@ -78,6 +75,7 @@ b[0xed80:0xed82]=b'\x00\x00'
 b[0xeede:0xeee0]=b'\x00\x00'
 jmp(0x994,'sprite_select',8)
 jmp(0x9ba,'sprite_y',6)
+jmp(0xa00,'sprite_y_second',6)
 # move.l $20(a5),d0 + beq.w originally8 -> hook returns d0 then branch? replace4 byte move with bsr.w can't distant => trampoline nearby? use 8 bytes jsr+nop requires reencode beq.
 b[0x9de:0x9e6]=struct.pack('>HI',0x4eb9,syms['sprite_second'])+bytes.fromhex('673e')
 jmp(0xae7a,'sprite_masks',4) if False else None

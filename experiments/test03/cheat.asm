@@ -1,4 +1,5 @@
 race_init:
+ clr.l $ff8278
  clr.b $ff827d
  clr.b $ff827e
  move.l #$ace0,$ff809a
