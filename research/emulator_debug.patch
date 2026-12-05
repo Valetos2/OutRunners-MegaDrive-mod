@@ -56,7 +56,7 @@ index 8f3aca8..621609c 100644
    if (reg[1] & 0x40)
    {
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index 91efcf2..80ab1e6 100644
+index 91efcf2..2816b22 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
 @@ -4009,3 +4009,72 @@ void retro_run(void)
@@ -118,7 +118,7 @@ index 91efcf2..80ab1e6 100644
 + m68k_set_reg(M68K_REG_SR,0x2700);m68k_set_reg(M68K_REG_A7,0xff7fc0);
 + work_ram[0x7fc0^1]=ret>>24;work_ram[0x7fc1^1]=ret>>16;work_ram[0x7fc2^1]=ret>>8;work_ram[0x7fc3^1]=ret;
 + m68k_set_reg(M68K_REG_A2,0xffff0000|object);m68k_set_reg(M68K_REG_A3,0xffff0000|object);
-+ m68k_set_reg(M68K_REG_A5,0xffff9000);m68k_set_reg(M68K_REG_D0,0x10);
++ m68k_set_reg(M68K_REG_A0,0xffff9000);m68k_set_reg(M68K_REG_A5,0xffff9000);m68k_set_reg(M68K_REG_D0,0x10);
 + work_ram[0x9039^1]=0x13;zram[0x1c01]=0;zram[0x1c02]=0;zram[0x1c19]=0;
 + m68k_set_reg(M68K_REG_PC,pc);debug_stop_pc=ret;m68k_run(m68k.cycles+100000);debug_stop_pc=0;
 + return (zram[0x1c01]<<8)|zram[0x1c02];

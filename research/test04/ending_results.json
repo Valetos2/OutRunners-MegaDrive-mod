@@ -1,0 +1,110 @@
+[
+  {
+    "car": 0,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 0,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 1,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 1,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 2,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 2,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 3,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 3,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 4,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 4,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 5,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 5,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 6,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 6,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 7,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 7,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 8,
+    "loss": false,
+    "original_completed": true,
+    "mod_completed": true
+  },
+  {
+    "car": 8,
+    "loss": true,
+    "original_completed": true,
+    "mod_completed": true
+  }
+]
