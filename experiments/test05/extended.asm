@@ -53,7 +53,17 @@ extended_keys:
  move.b d1,$ff8279
  move.b d0,$ff8278
  cmpi.l #$b498,$ff808c
- bne.s .done
+ bne.w .done
+ btst #0,d1
+ beq.s .x
+ tst.b $ff8276
+ bne.s .toggle_z
+ cmpi.b #2,$ff827f
+ beq.s .toggle_z
+ jsr prepare_both
+.toggle_z:
+ eori.b #1,$ff8276
+.x:
  btst #2,d1
  beq.s .mode
  eori.b #2,$ff827a

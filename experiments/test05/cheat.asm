@@ -1,4 +1,5 @@
 race_init:
+ clr.b $ff8276
  clr.l $ff8278
  clr.b $ff827f
  clr.b $ff827d
