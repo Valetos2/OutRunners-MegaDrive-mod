@@ -7,4 +7,4 @@
 5. SRAM: odd bus 300001..3001FF, no ROM overlap. Two versioned 128-byte slots, CRC16-CCITT, sequence numbers and signature committed last. Payload 8000..803B (10 native name/time records) and 807F bits 0/1 (unlock groups). Cold default init hook 334; event hooks at A4B0, AEDA, 649D6 and 60D2C. No SRAM polling per video frame. X only at main three-item menu resets records/unlocks and plays native SFX 08. Options and view choices are not persisted.
 6. P2 remains unable to join. A restricted poll exposes only P2's configured music button, so the native two-pad Jingle Bells secret remains possible. All other P2 held bits and edges are masked.
 
-Pending final integration tests, regional report update and packaging. ROMs and savestates are private inputs, not committed.
+Final integration tests and regional corrections are documented in research/test06. ROMs and savestates are private inputs, not committed.
