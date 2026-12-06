@@ -36,10 +36,6 @@ change_view:
  move.w #$d8,$ff8288
  bra.s .setup
 .full:
- tst.b $ff8276
- beq.s .prepared
- jsr prepare_both
-.prepared:
  move.w #$4ef9,$ffc800
  move.l #hint,$ffc802
  move.l #table_a,$ffc808

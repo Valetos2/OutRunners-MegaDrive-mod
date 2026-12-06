@@ -67,9 +67,6 @@ extended_keys:
  andi.b #3,d2
  beq.s .x
  eor.b d2,$ff8276
- cmpi.b #2,$ff827f
- beq.s .x
- jsr prepare_both
 .x:
  btst #2,d1
  beq.s .mode
