@@ -1,0 +1,326 @@
+[
+  {
+    "name": "car0_win_full",
+    "start": 4513,
+    "end": 4954,
+    "frames": 71,
+    "car": 0,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car0_loss_full",
+    "start": 4516,
+    "end": 5057,
+    "frames": 75,
+    "car": 0,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car1_win_full",
+    "start": 4788,
+    "end": 5229,
+    "frames": 32,
+    "car": 1,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car1_loss_full",
+    "start": 4788,
+    "end": 5125,
+    "frames": 42,
+    "car": 1,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car2_win_full",
+    "start": 4855,
+    "end": 5406,
+    "frames": 82,
+    "car": 2,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car2_loss_full",
+    "start": 4855,
+    "end": 5400,
+    "frames": 52,
+    "car": 2,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car3_win_full",
+    "start": 4884,
+    "end": 5354,
+    "frames": 110,
+    "car": 3,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car3_loss_full",
+    "start": 4884,
+    "end": 5365,
+    "frames": 111,
+    "car": 3,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car4_win_full",
+    "start": 4926,
+    "end": 5296,
+    "frames": 39,
+    "car": 4,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car4_loss_full",
+    "start": 4926,
+    "end": 5824,
+    "frames": 79,
+    "car": 4,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car5_win_full",
+    "start": 4390,
+    "end": 5282,
+    "frames": 130,
+    "car": 5,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car5_loss_full",
+    "start": 4390,
+    "end": 5042,
+    "frames": 55,
+    "car": 5,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car6_win_full",
+    "start": 4793,
+    "end": 5247,
+    "frames": 61,
+    "car": 6,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car6_loss_full",
+    "start": 4793,
+    "end": 5212,
+    "frames": 41,
+    "car": 6,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car7_win_full",
+    "start": 4736,
+    "end": 5387,
+    "frames": 109,
+    "car": 7,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car7_loss_full",
+    "start": 4736,
+    "end": 4996,
+    "frames": 30,
+    "car": 7,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car8_win_full",
+    "start": 4494,
+    "end": 4899,
+    "frames": 55,
+    "car": 8,
+    "loss": 0,
+    "view": "full"
+  },
+  {
+    "name": "car8_loss_full",
+    "start": 4494,
+    "end": 4836,
+    "frames": 23,
+    "car": 8,
+    "loss": 1,
+    "view": "full"
+  },
+  {
+    "name": "car0_win_split",
+    "start": 3308,
+    "end": 3710,
+    "frames": 93,
+    "car": 0,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car0_loss_split",
+    "start": 3306,
+    "end": 3798,
+    "frames": 116,
+    "car": 0,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car1_win_split",
+    "start": 3549,
+    "end": 3984,
+    "frames": 83,
+    "car": 1,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car1_loss_split",
+    "start": 3549,
+    "end": 3882,
+    "frames": 71,
+    "car": 1,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car2_win_split",
+    "start": 3597,
+    "end": 4098,
+    "frames": 119,
+    "car": 2,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car2_loss_split",
+    "start": 3597,
+    "end": 4098,
+    "frames": 115,
+    "car": 2,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car3_win_split",
+    "start": 3591,
+    "end": 4032,
+    "frames": 108,
+    "car": 3,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car3_loss_split",
+    "start": 3591,
+    "end": 4053,
+    "frames": 113,
+    "car": 3,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car4_win_split",
+    "start": 3618,
+    "end": 3942,
+    "frames": 77,
+    "car": 4,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car4_loss_split",
+    "start": 3618,
+    "end": 4419,
+    "frames": 171,
+    "car": 4,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car5_win_split",
+    "start": 3225,
+    "end": 4107,
+    "frames": 202,
+    "car": 5,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car5_loss_split",
+    "start": 3225,
+    "end": 3873,
+    "frames": 147,
+    "car": 5,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car6_win_split",
+    "start": 3525,
+    "end": 3954,
+    "frames": 100,
+    "car": 6,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car6_loss_split",
+    "start": 3525,
+    "end": 3924,
+    "frames": 91,
+    "car": 6,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car7_win_split",
+    "start": 3501,
+    "end": 4110,
+    "frames": 138,
+    "car": 7,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car7_loss_split",
+    "start": 3501,
+    "end": 3720,
+    "frames": 47,
+    "car": 7,
+    "loss": 1,
+    "view": "split"
+  },
+  {
+    "name": "car8_win_split",
+    "start": 3306,
+    "end": 3699,
+    "frames": 93,
+    "car": 8,
+    "loss": 0,
+    "view": "split"
+  },
+  {
+    "name": "car8_loss_split",
+    "start": 3306,
+    "end": 3642,
+    "frames": 75,
+    "car": 8,
+    "loss": 1,
+    "view": "split"
+  }
+]

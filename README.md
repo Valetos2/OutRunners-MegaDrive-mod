@@ -20,3 +20,8 @@ TEST04 добавляет Mode для вида соперника со звук�
 ## TEST06
 
 [Instructions](releases/TEST06/README_RU.md): car sprite synchronization, overhead sign Y fix, independent Y/Z backgrounds and persistent SRAM. [Regional corrections](research/test06/REGIONS_RU.md), [validation](research/test06/VALIDATION.md).
+
+
+## TEST07
+
+[Download/build instructions](releases/TEST07/README_RU.md): name-entry crash, completed-SAT car graphics, background image bounds, ending anchors and Original radio. [Validation](research/test07/VALIDATION.md). Audio and gs8 rival background remain open.

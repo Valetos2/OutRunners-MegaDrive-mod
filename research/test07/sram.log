@@ -1,0 +1,7 @@
+SRAM bytes ff4fff52ff30ff36ff01ff3dff00ff00ff0bff0c
+PASS two valid slots, CRC, reset written
+PASS cold boot load
+PASS cold boot latest
+PASS cold boot corrupt
+PASS cold boot invalid
+PASS cold boot reset

@@ -1,0 +1,5 @@
+PASS HUD/HScroll/road unchanged and per-image background bounds 48 combinations
+mode 0 updates/600 151
+mode 1 updates/600 137
+mode 2 updates/600 147
+mode 3 updates/600 134

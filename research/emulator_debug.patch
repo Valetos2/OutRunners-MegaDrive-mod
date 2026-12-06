@@ -1,5 +1,5 @@
 diff --git a/core/m68k/m68kcpu.c b/core/m68k/m68kcpu.c
-index 07d2514..359eee8 100644
+index 07d2514..fd973ff 100644
 --- a/core/m68k/m68kcpu.c
 +++ b/core/m68k/m68kcpu.c
 @@ -1,3 +1,8 @@
@@ -11,16 +11,35 @@ index 07d2514..359eee8 100644
  /* ======================================================================== */
  /*                            MAIN 68K CORE                                 */
  /* ======================================================================== */
-@@ -296,6 +301,9 @@ void m68k_run(unsigned int cycles)
+@@ -296,6 +301,10 @@ void m68k_run(unsigned int cycles)
        cpu_hook(HOOK_M68K_E, 0, REG_PC, 0);
  #endif
  
-+    if(test_enabled && test_count<4096 && (REG_PC==0x368 || REG_PC==0x398 || REG_PC==0x200000 || REG_PC==0xffc800 || REG_PC==0xace0)) { test_trace[test_count*3]=REG_PC;test_trace[test_count*3+1]=m68k.cycles;test_trace[test_count*3+2]=((unsigned short*)(work_ram+0x8098))[0];test_count++; }
++    if(test_enabled==2 && test_count<4096 && (REG_PC==0x440 || REG_PC==0x470 || REG_PC==0x488 || REG_PC==0x492)) { unsigned a=REG_SP&65535;test_trace[test_count*3]=REG_PC;test_trace[test_count*3+1]=REG_D[0];test_trace[test_count*3+2]=(((unsigned short*)(work_ram+a))[0]<<16)|((unsigned short*)(work_ram+a+2))[0];test_count++; }
++    if(test_enabled==1 && test_count<4096 && (REG_PC==0x368 || REG_PC==0x398 || REG_PC==0x200000 || REG_PC==0x8e4 || REG_PC==0xa32 || REG_PC==0xb508 || REG_PC==0xace0)) { test_trace[test_count*3]=REG_PC;test_trace[test_count*3+1]=m68k.cycles;test_trace[test_count*3+2]=((unsigned short*)(work_ram+0x8098))[0];test_count++; }
 +    if(watch_addr){unsigned val=((unsigned short*)(work_ram+watch_addr))[0];if(val!=watch_prev&&watch_count<8192){watch_log[watch_count*4]=watch_pc;watch_log[watch_count*4+1]=val;watch_log[watch_count*4+2]=REG_PC;watch_log[watch_count*4+3]=((unsigned short*)(work_ram+0x8988))[0];watch_count++;watch_prev=val;}watch_pc=REG_PC;}
 +    if(debug_stop_pc && REG_PC==debug_stop_pc){break;}
      /* Decode next instruction */
      REG_IR = m68ki_read_imm_16();
  
+diff --git a/core/sound/ym2612.c b/core/sound/ym2612.c
+index 4c881cf..caa7b07 100644
+--- a/core/sound/ym2612.c
++++ b/core/sound/ym2612.c
+@@ -1,3 +1,5 @@
++unsigned char debug_dac[2000000];
++unsigned int debug_dac_count=0;
+ /*
+ **
+ ** software implementation of Yamaha FM sound generator (YM2612/YM3438)
+@@ -1977,6 +1979,7 @@ void YM2612Write(unsigned int a, unsigned int v)
+           switch( addr )
+           {
+             case 0x2a:  /* DAC data (ym2612) */
++              if(debug_dac_count<2000000)debug_dac[debug_dac_count++]=v;
+               ym2612.dacout = ((int)v - 0x80) << 6; /* convert to 14-bit output */
+               break;
+             case 0x2b:  /* DAC Sel  (ym2612) */
 diff --git a/core/vdp_render.c b/core/vdp_render.c
 index 8f3aca8..621609c 100644
 --- a/core/vdp_render.c
@@ -56,10 +75,10 @@ index 8f3aca8..621609c 100644
    if (reg[1] & 0x40)
    {
 diff --git a/libretro/libretro.c b/libretro/libretro.c
-index 91efcf2..2816b22 100644
+index 91efcf2..1b42e47 100644
 --- a/libretro/libretro.c
 +++ b/libretro/libretro.c
-@@ -4009,3 +4009,72 @@ void retro_run(void)
+@@ -4009,3 +4009,99 @@ void retro_run(void)
  }
  
  #undef  CHUNKSIZE
@@ -132,3 +151,30 @@ index 91efcf2..2816b22 100644
 + return m68k_get_reg(M68K_REG_PC);
 +}
 +void *retro_debug_zram(void){return zram;}
++
++unsigned int retro_debug_pc(void){return m68k_get_reg(M68K_REG_PC);}
++unsigned int retro_debug_sp(void){return m68k_get_reg(M68K_REG_A7);}
++/* GST public register/RAM restore. Chip envelope/phase is NOT serialized by
++ * this legacy format, so use for command flow comparisons after settling. */
++int retro_debug_gst_audio(const unsigned char *p,unsigned size){
++ unsigned i,j,v;PAIR *regs[]={&Z80.af,&Z80.bc,&Z80.de,&Z80.hl,&Z80.ix,&Z80.iy,&Z80.pc,&Z80.sp,&Z80.af2,&Z80.bc2,&Z80.de2,&Z80.hl2};
++ if(size<0x2478)return 0;
++ memcpy(zram,p+0x474,8192);
++ for(i=0;i<12;i++)regs[i]->d=gst_le32(p+0x404+4*i)&0xffff;
++ Z80.i=p[0x434];Z80.iff1=Z80.iff2=p[0x436]?1:0;Z80.halt=0;Z80.im=1;Z80.cycles=0;Z80.irq_state=0;Z80.nmi_pending=0;Z80.after_ei=0;
++ zbank=gst_le32(p+0x43c)&0xff8000;
++ /* Imported scenes resume from the main 68000 loop, outside bus ownership. */
++ gen_zbusreq_w(0,0);
++ for(j=0;j<2;j++)for(i=0x30;i<0x100;i++){fm_write(0,j*2,i);fm_write(0,j*2+1,p[0x1e4+j*256+i]);}
++ for(i=0x22;i<=0x2b;i++){fm_write(0,0,i);fm_write(0,1,p[0x1e4+i]);}
++ for(i=0;i<8;i++){v=p[0x60+i*2]|p[0x61+i*2]<<8;psg_write(0,0x80|(i<<4)|(v&15));if(!(i&1)&&i<6)psg_write(0,(v>>4)&63);}
++ return 1;
++}
++
++extern unsigned char debug_dac[];extern unsigned int debug_dac_count;
++void *retro_debug_dac(void){return debug_dac;}
++unsigned int retro_debug_dac_count(void){return debug_dac_count;}
++void retro_debug_dac_reset(void){debug_dac_count=0;}
++void retro_debug_cram_write(unsigned int index,unsigned int value){vdp_68k_ctrl_r(0);vdp_68k_ctrl_w(0xc000|((index*2)&0x7f));vdp_68k_ctrl_w(0);vdp_68k_data_w(value);}
++
++void retro_debug_sound_trace_start(void){test_count=0;test_enabled=2;}
