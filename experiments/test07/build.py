@@ -22,6 +22,7 @@ for player in range(2):
  lines += ['bra.w palette_done']
 lines += ['palette_done:','move.l #$7c000002,4(a6)','move.w #$148,(a6)','move.l #$7c080002,4(a6)','move.w #$148,(a6)',
 'move.w #$8174,4(a6)','clr.b $ff8277','setup_frame:',
+'move.w $ffaa26,d0','addi.w #111,d0','move.w d0,$ffc820','move.w $ffaa36,d0','addi.w #111,d0','move.w d0,$ffc822','move.w $ffac26,d0','addi.w #183,d0','move.w d0,$ffc824','move.w $ffac36,d0','addi.w #183,d0','move.w d0,$ffc826',
 'lea $fff580,a1','lea $ffd500,a0','move.l #table_a,d0','tst.b $ff81f1','bne.s .bank','lea $fffc80,a1','lea $ffd700,a0','move.l #table_b,d0','.bank:',
 'cmpi.b #1,$ff827f','bne.s .p1','addi.l #table_p2_a-table_a,d0','lea 448(a1),a1','.p1:',
 'move.l #$40000010,4(a6)','move.l (a1),d1','cmpi.b #1,$ff827f','bne.s .vs','addi.w #112,d1','swap d1','addi.w #112,d1','swap d1','.vs:','move.l d0,-(sp)','moveq #0,d0','move.b $ff827f,d0','lsl.w #2,d0','lea initial_lookup,a0','movea.l (a0,d0.w),a0','btst #1,$ff8276','beq.s .back_vs','swap d1','move.w d1,d0','andi.w #$1ff,d0','add.w d0,d0','move.w (a0,d0.w),d1','swap d1','.back_vs:','btst #0,$ff8276','beq.s .send_vs','move.w d1,d0','andi.w #$1ff,d0','add.w d0,d0','move.w (a0,d0.w),d1','.send_vs:','move.l d1,(a6)',
@@ -50,6 +51,9 @@ for y in range(1,224):
      lines += [f'move.w $ffff{buf+(ss+off)*4+plane*2:04x}.w,d0']
      if mode&bit and y<200:
       lines += ['andi.w #$1ff,d0','add.w d0,d0','move.w (a0,d0.w),d0']
+      if y>100:
+       bound=0xc820+player*4+plane*2
+       lines += [f'bpl.s .raw{plane}','andi.w #$1ff,d0',f'cmp.w $ffff{bound:04x}.w,d0',f'bls.s .clamp{plane}',f'move.w $ffff{bound:04x}.w,d0',f'.clamp{plane}:',f'subi.w #{y},d0',f'.raw{plane}:']
      else:
       lines += [f'addi.w #${dd:04x},d0','nop','nop',f'bra.s .pad{plane}','nop',f'.pad{plane}:']
      if plane==0:lines+=['swap d0']
@@ -59,7 +63,7 @@ for y in range(1,224):
    for v in range(512):
     row=(source[y]+off+v)&511
     if lo<=row<=hi:row=max(lo,min(hi,row+y-source[y]-56))
-    values.append((row-y)&511)
+    values.append((row|0x8000) if y>100 and lo<=((source[y]+off+v)&511)<=hi else ((row-y)&511))
    for i in range(0,512,16):lines += ['dc.w '+','.join(map(str,values[i:i+16]))]
 lines += ['hint_end:','movem.l (sp)+,d0/a0','rte']
 lines += ['main_update:','lea $fff200,a0','lea $ffc900,a2','lea $fff580,a3','lea $ffd100,a4','tst.b $ff81f1','bne.s .copy','lea $fff900,a0','lea $ffcd00,a2','lea $fffc80,a3','lea $ffd300,a4','.copy:',

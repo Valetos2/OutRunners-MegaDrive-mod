@@ -131,6 +131,8 @@ project_y:
  beq.s .scale
  subi.w #112,d0
 .scale:
+ tst.b $ff8270
+ bne.w ending_y
  muls.w #200,d0
  divs.w #88,d0
  addi.w #128,d0
@@ -158,4 +160,53 @@ sprite_complete:
  movem.l (sp)+,d0-d5
 .done:
  move.b $ff8106,d0
+ rts
+
+; D0 is owner-local screen Y. Keep actors attached to the unscaled parked
+; car, then interpolate departing vehicles between the native horizon and
+; the fullscreen car anchor (202).
+ending_y:
+ movem.l d1-d3,-(sp)
+ cmpa.w #$8980,a5
+ beq.s .p1_actor
+ cmpa.w #$8a00,a5
+ bne.s .vehicle
+ tst.l $ff8a60
+ beq.s .vehicle
+ cmpi.w #4,$ff8a6a
+ bcc.s .actor
+ bra.s .vehicle
+.p1_actor:
+ tst.l $ff89e0
+ beq.s .vehicle
+ cmpi.w #4,$ff89ea
+ bcs.s .vehicle
+.actor:
+ addi.w #234,d0
+ bra.s .done
+.vehicle:
+ move.w $ffaa18,d1
+ tst.b $ff8271
+ beq.s .horizon
+ move.w $ffac18,d1
+ subi.w #112,d1
+.horizon:
+ ; Sanity fallback for transition frames with non-race horizon values.
+ cmpi.w #87,d1
+ bls.s .valid
+ moveq #40,d1
+.valid:
+ move.w #96,d3
+ sub.w d1,d3
+ sub.w d1,d0
+ muls.w #200,d1
+ divs.w #88,d1
+ move.w #202,d2
+ sub.w d1,d2
+ muls.w d2,d0
+ divs.w d3,d0
+ add.w d1,d0
+ addi.w #128,d0
+.done:
+ movem.l (sp)+,d1-d3
  rts
