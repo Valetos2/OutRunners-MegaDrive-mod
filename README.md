@@ -25,3 +25,8 @@ TEST04 добавляет Mode для вида соперника со звук�
 ## TEST07
 
 [Download/build instructions](releases/TEST07/README_RU.md): name-entry crash, completed-SAT car graphics, background image bounds, ending anchors and Original radio. [Validation](research/test07/VALIDATION.md). Audio and gs8 rival background remain open.
+
+
+## TEST08
+
+[Build/download notes](releases/TEST08/README_RU.md): Start intro skip, single-panel controls, retargetable Original globe and Jingle secret separated from persisted sound-test unlock. [Rendering explanation and limits](research/test08/RENDERING_RU.md). Rendering unchanged from TEST07.
