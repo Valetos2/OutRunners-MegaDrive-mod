@@ -1,0 +1,127 @@
+from pathlib import Path
+import subprocess,struct,hashlib,json
+import argparse
+parser=argparse.ArgumentParser(description='Assemble OutRunners TEST08; original ROM stays local.')
+parser.add_argument('base_rom');parser.add_argument('output');parser.add_argument('--vasm',default='vasmm68k_mot');parser.add_argument('--build-dir',default='build/test08')
+args=parser.parse_args()
+source_root=Path(__file__).resolve().parent
+build_dir=Path(args.build_dir);build_dir.mkdir(parents=True,exist_ok=True)
+output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
+if output.resolve()==Path(args.base_rom).resolve():raise SystemExit('Choose a separate output file')
+base=Path(args.base_rom).read_bytes()
+if len(base)!=2097152 or hashlib.sha256(base).hexdigest()!='1879ba5d9497a609c38ba8b0798d2c4f7a52408d9646427cf26107ed4648907d':raise SystemExit('Wrong source ROM size or SHA256')
+source=[min(87,y*88//200) if y<200 else 88+y-200 for y in range(224)]
+lines=['org $200000','vblank:','cmpi.b #2,$ff827f','bne.s .full','jmp native_vblank','.full:','move.l #$40000010,4(a6)','jsr $b4a0.l','cmpi.w #4,$ff8098','bne.w setup_frame','jsr main_update',
+'lea $ffd100,a1','move.w #$96e4,d0','tst.b $ff81f1','bne.s .selected','lea $ffd300,a1','move.w #$96e6,d0','.selected:',
+'jsr $510.w','move.w #$9580,4(a6)','move.w d0,4(a6)','move.l #$977f93c0,4(a6)','move.w #$9401,4(a6)','move.l #$78000082,$ff825c','move.l $ff825c,4(a6)','jsr $526.w',
+'cmpi.b #1,$ff827f','beq.w palette_p2']
+for player in range(2):
+ lines += [f'palette_p{player+1}:']
+ for addr,src,count in ([(0xc0480000,0xf1d0,12),(0xc07a0000,0xf1e8,3),(0xc0720000,0xf1ee,3),(0xc03c0000,0xf1f4,2)] if not player else [(0xc0480000,0xf0f0,12),(0xc07a0000,0xf108,3),(0xc0720000,0xf10e,3),(0xc01c0000,0xf114,2)]):
+  lines += [f'move.l #${addr:08x},4(a6)']+[f'move.w $ffff{src+i*2:04x}.w,(a6)' for i in range(count)]
+ lines += ['bra.w palette_done']
+lines += ['palette_done:','move.l #$7c000002,4(a6)','move.w #$148,(a6)','move.l #$7c080002,4(a6)','move.w #$148,(a6)',
+'move.w #$8174,4(a6)','clr.b $ff8277','setup_frame:',
+'move.w $ffaa26,d0','addi.w #111,d0','move.w d0,$ffc820','move.w $ffaa36,d0','addi.w #111,d0','move.w d0,$ffc822','move.w $ffac26,d0','addi.w #183,d0','move.w d0,$ffc824','move.w $ffac36,d0','addi.w #183,d0','move.w d0,$ffc826',
+'lea $fff580,a1','lea $ffd500,a0','move.l #table_a,d0','tst.b $ff81f1','bne.s .bank','lea $fffc80,a1','lea $ffd700,a0','move.l #table_b,d0','.bank:',
+'cmpi.b #1,$ff827f','bne.s .p1','addi.l #table_p2_a-table_a,d0','lea 448(a1),a1','.p1:',
+'move.l #$40000010,4(a6)','move.l (a1),d1','cmpi.b #1,$ff827f','bne.s .vs','addi.w #112,d1','swap d1','addi.w #112,d1','swap d1','.vs:','move.l d0,-(sp)','moveq #0,d0','move.b $ff827f,d0','lsl.w #2,d0','lea initial_lookup,a0','movea.l (a0,d0.w),a0','btst #1,$ff8276','beq.s .back_vs','swap d1','move.w d1,d0','andi.w #$1ff,d0','add.w d0,d0','move.w (a0,d0.w),d1','swap d1','.back_vs:','btst #0,$ff8276','beq.s .send_vs','move.w d1,d0','andi.w #$1ff,d0','add.w d0,d0','move.w (a0,d0.w),d1','.send_vs:','move.l d1,(a6)',
+'move.l (sp)+,d0',
+'move.w #$4ef9,$ffc800','move.l #hint,$ffc802','moveq #0,d1','move.b $ff8276,d1','andi.w #3,d1','mulu.w #table_flat_a-table_a,d1','add.l d1,d0','move.l d0,$ffc808','move.w #$8a00,4(a6)','tst.b $ff8277','bne.s .off','move.w #$8014,4(a6)','.off:','rts']
+lines += ['hint:','movem.l d0/a0,-(sp)','moveq #0,d0','move.b $c00008,d0','add.w d0,d0','add.w d0,d0','movea.l $ffffc808.w,a0','movea.l (a0,d0.w),a0','jmp (a0)']
+for name in [prefix+n for prefix in ['', 'flat_', 'front_', 'both_'] for n in ['a','b','p2_a','p2_b']]:
+ lines += ['table_'+name+':']+[f'dc.l line_{name}_{y}' for y in range(1,224)]+['dc.l hint_end']*33
+lines += ['initial_lookup:','dc.l lookup_init_p1,lookup_init_p2']
+for player in range(2):
+ lines += [f'lookup_init_p{player+1}:']
+ lo=112+player*72;hi=lo+71
+ values=[max(lo,min(hi,v-56)) if lo<=v<=hi else v for v in range(512)]
+ for i in range(0,512,16):lines += ['dc.w '+','.join(map(str,values[i:i+16]))]
+for y in range(1,224):
+ for player in range(2):
+  off=player*112
+  lut=f'lookup_p{player+1}_{y}'
+  for bank,buf in [('a',0xf580),('b',0xfc80)]:
+   for mode,prefix in enumerate(['','flat_','front_','both_']):
+    name=prefix+('p2_' if player else '')+bank
+    src=source[y];sa=sb=src;da=db=(src+off-y)&65535
+    if y>=200:sa=sb=88;da=(88+off-y)&65535;db=(88+off-200)&65535
+    lines += [f'line_{name}_{y}:'] + ([f'lea {lut}(pc),a0'] if y<200 else ['nop','nop']) + ['move.l #$40000010,4(a6)']
+    for plane,ss,dd,bit in [(0,sa,da,2),(1,sb,db,1)]:
+     lines += [f'move.w $ffff{buf+(ss+off)*4+plane*2:04x}.w,d0']
+     if mode&bit and y<200:
+      lines += ['andi.w #$1ff,d0','add.w d0,d0','move.w (a0,d0.w),d0']
+      if y>100:
+       bound=0xc820+player*4+plane*2
+       lines += [f'bpl.s .raw{plane}','andi.w #$1ff,d0',f'cmp.w $ffff{bound:04x}.w,d0',f'bls.s .clamp{plane}',f'move.w $ffff{bound:04x}.w,d0',f'.clamp{plane}:',f'subi.w #{y},d0',f'.raw{plane}:']
+     else:
+      lines += [f'addi.w #${dd:04x},d0','nop','nop',f'bra.s .pad{plane}','nop',f'.pad{plane}:']
+     if plane==0:lines+=['swap d0']
+    lines += ['move.l d0,(a6)','movem.l (sp)+,d0/a0','rte']
+  if y<200:
+   lines += [lut+':'];lo=112+player*72;hi=lo+71;values=[]
+   for v in range(512):
+    row=(source[y]+off+v)&511
+    if lo<=row<=hi:row=max(lo,min(hi,row+y-source[y]-56))
+    values.append((row|0x8000) if y>100 and lo<=((source[y]+off+v)&511)<=hi else ((row-y)&511))
+   for i in range(0,512,16):lines += ['dc.w '+','.join(map(str,values[i:i+16]))]
+lines += ['hint_end:','movem.l (sp)+,d0/a0','rte']
+lines += ['main_update:','lea $fff200,a0','lea $ffc900,a2','lea $fff580,a3','lea $ffd100,a4','tst.b $ff81f1','bne.s .copy','lea $fff900,a0','lea $ffcd00,a2','lea $fffc80,a3','lea $ffd300,a4','.copy:',
+'cmpi.b #1,$ff827f','bne.s .upper','lea 448(a0),a0','lea 448(a3),a3','.upper:']
+for src in dict.fromkeys(source):lines += ['move.l (a0)+,d0']+['move.l d0,(a2)+']*source.count(src)
+# Native VScroll already has two banks; HINT selects the same bank as native split.
+# Avoid a redundant 356-byte copy inside VBlank.
+lines += ['rts','sprite_dma:','move.w #$148,$ff8280','move.w #$148,$ff8288','jsr $510.w','jsr original_sat_dma','jmp $526.w']
+for name,a,z in [('sat',0xb4e4,0xb508),('p1',0xb508,0xb54c),('p2',0xb54c,0xb590)]:
+ lines += ['original_'+name+'_dma:']+[f'dc.w ${int.from_bytes(base[i:i+2],"big"):04x}'for i in range(a,z,2)]+['rts']
+for name,a,z in [('p1',0xb508,0xb54c),('p2',0xb54c,0xb590)]:
+ raw=bytearray(base[a:z])
+ for old in [0x816e,0x8172,0x8174,0x8178,0x817a,0x817e,0x8180,0x8184]:raw=raw.replace(struct.pack('>H',old),struct.pack('>H',0xd900+old-0x816e))
+ lines += ['snapshot_'+name+'_dma:']+[f'dc.w ${int.from_bytes(raw[i:i+2],"big"):04x}' for i in range(0,len(raw),2)]+['rts']
+lines += ['main_tail:','jsr $d50.w','jmp $34e.w']
+for n in ['sprites','extended','views','controls','cheat','sound','bridge_fix','music','sram']:lines += (source_root/f'{n}.asm').read_text().splitlines()
+(build_dir/'mod.asm').write_text('\n'.join(l if l.endswith(':') else ' '+l for l in lines)+'\n')
+subprocess.run([args.vasm,'-m68000','-Fbin','-quiet','-L',str(build_dir/'mod.lst'),'-o',str(build_dir/'code.bin'),str(build_dir/'mod.asm')],check=True)
+syms={}
+for l in (build_dir/'mod.lst').read_text().splitlines():
+ p=l.split()
+ if len(p)==2:
+  try:syms[p[1]]=int(p[0],16)
+  except:pass
+b=bytearray(base)+(build_dir/'code.bin').read_bytes()
+def jmp(a,name,n=6,op=0x4ef9):b[a:a+n]=struct.pack('>HI',op,syms[name])+b'\x4e\x71'*((n-6)//2)
+jmp(0x334,'sram_boot',10,0x4eb9)
+for a,name in [(0xa4b0,'sram_car'),(0x649d6,'sram_car'),(0xaeda,'sram_song')]:jmp(a,name,6,0x4eb9)
+jmp(0x60d22,'sram_name',10,0x4eb9)
+jmp(0x360,'main_tail',8)
+jmp(0x352,'control_hook',8,0x4eb9)
+jmp(0xaaf6,'race_init',8,0x4eb9)
+jmp(0xb498,'vblank',8)
+jmp(0xb4e4,'stage_sprite_dma',8)
+jmp(0xb508,'stage_p1_dma',8)
+jmp(0xb54c,'stage_p2_dma',8)
+jmp(0xb59c,'native_scroll',8)
+jmp(0xa32,'sprite_complete',6,0x4eb9)
+jmp(0x994,'sprite_select',8,0x4eb9)
+jmp(0x9ba,'sprite_y',6,0x4eb9)
+jmp(0xa00,'sprite_y_second',6,0x4eb9)
+b[0x9de:0x9e6]=struct.pack('>HI',0x4eb9,syms['sprite_second'])+bytes.fromhex('673e')
+b[0x892:0x894]=bytes.fromhex('4e75')
+for a,name,n in [(0xf3aa,'timer_hook',10),(0x10aac,'collision_hook',8),(0x10b82,'special_hook',6),(0xfa30,'rival_hook',8),(0xf0b4,'friction_hook',8),(0xf0de,'edge_hook',8),(0x1024e,'bridge_clip',16),(0x440,'sound440',10),(0x470,'sound470',10),(0x1972,'checkpoint_sound',10)]:jmp(a,name,n)
+for a,name,n in [(0x10b22,'collision_sound',16),(0x10b48,'collision_sound',16),(0x10b6e,'hard_collision_sound',16),(0x10b96,'special_collision_sound',24),(0xfb1e,'rival_sound',16)]:jmp(a,name,n,0x4eb9)
+jmp(0xafce,'music_select',6,0x4eb9)
+jmp(0xaeaa,'music_secret',8)
+jmp(0x572ba,'original_select_input',8)
+# Single-player control settings: bypass native second-pad panel detection.
+b[0x9bc8:0x9bcc]=bytes.fromhex('760f4e71')
+# Remove only the title-in-progress gates; preserve eligibility and button edges.
+b[0xaf94:0xaf9c]=bytes.fromhex('4e71')*4
+b[0xaf72:0xaf7a]=bytes.fromhex('4e71')*4
+for a,name in [(0xebaa,'engine_p1'),(0xed08,'engine_p1'),(0xed7e,'engine_p2'),(0xeedc,'engine_p2')]:jmp(a,name,8,0x4eb9)
+if len(b)%2:b+=b'\0'
+assert len(b)<0x300000
+b[0x1b0:0x1bc]=b'RA'+bytes.fromhex('f82000300001003001ff')
+b[0x1a4:0x1a8]=struct.pack('>I',len(b)-1)
+b[0x18e:0x190]=struct.pack('>H',sum(struct.unpack('>'+str((len(b)-512)//2)+'H',b[512:]))&65535)
+output.write_bytes(b)
+print(len(b),hashlib.sha256(b).hexdigest())

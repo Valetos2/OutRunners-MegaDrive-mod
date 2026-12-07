@@ -1,0 +1,12 @@
+from pathlib import Path
+exec(Path('work/menu08.py').read_text().split("restore('race06')")[0])
+restore('test08/menu');L.retro_set_controller_port_device(0,513)
+def press(k):run(16,[k]);run(32)
+for i in range(2):press(5)
+press(8);run(180);save('test08/options')
+print('options',hex(get(0x809e,4)),hex(get(0xb718,2)),get(0xb71a))
+for i in range(3):press(5)
+press(8);run(180);save('test08/control_options')
+print('controls',hex(get(0x809e,4)),hex(get(0xb718,2)),get(0xb71a))
+press(8);run(180);save('test08/control_exit')
+print('exit',hex(get(0x809e,4)),hex(get(0xb718,2)),get(0xb71a))
