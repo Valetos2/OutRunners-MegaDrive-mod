@@ -79,3 +79,28 @@ original_select_input:
  jmp $572c2.l
 .idle:
  jmp $57338.l
+
+; Opponent selection has a separate count and skip mask.
+opponent_select_input:
+ cmpi.b #1,$ffb5bd
+ ble.w .native
+ btst #2,$ff8082
+ bne.s .left
+ btst #3,$ff8082
+ beq.s .native
+ move.w #-2,$ffb592
+ addq.w #1,$ffb594
+ andi.w #7,$ffb594
+ bra.s .target
+.left:
+ move.w #2,$ffb592
+ subq.w #1,$ffb594
+ andi.w #7,$ffb594
+.target:
+ jmp $57d56.l
+.native:
+ tst.w $ffb592
+ beq.s .idle
+ jmp $57c8e.l
+.idle:
+ jmp $57d04.l

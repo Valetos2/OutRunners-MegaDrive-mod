@@ -12,9 +12,13 @@ music_select:
  move.b $ffab96,d0
 .country:
  move.b d0,$ff81f4
+ ; Before the first fork the country byte is zero (no command).
+ tst.b d0
+ beq.s .pre
  ; Original has no country-radio progression: native station B is pre-stage.
  btst #2,$ff81ef
  beq.s .send
+.pre:
  moveq #$b,d0
 .send:
  move.b d0,$a01c00

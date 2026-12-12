@@ -127,6 +127,10 @@ for a,name,n in [(0xf3aa,'timer_hook',10),(0x10aac,'collision_hook',8),(0x10b82,
 for a,name,n in [(0x10b22,'collision_sound',16),(0x10b48,'collision_sound',16),(0x10b6e,'hard_collision_sound',16),(0x10b96,'special_collision_sound',24),(0xfb1e,'rival_sound',16)]:jmp(a,name,n,0x4eb9)
 jmp(0xafce,'music_select',6,0x4eb9)
 jmp(0xaeaa,'music_secret',8)
+# VF countdown ends with $0132 (one tick, duplicate GO). Keep the delay.
+assert base[0x1eba:0x1ebc]==bytes.fromhex('0132')
+b[0x1ebb]=0
+jmp(0x57c86,'opponent_select_input',8)
 jmp(0x572ba,'original_select_input',8)
 # Single-player control settings: bypass native second-pad panel detection.
 b[0x9bc8:0x9bcc]=bytes.fromhex('760f4e71')
