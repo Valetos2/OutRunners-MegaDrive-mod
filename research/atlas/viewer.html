@@ -1,0 +1,112 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OutRunners • Полевой атлас</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ebf4f4;background:#09151f;font:15px/1.5 system-ui,sans-serif;--mint:#66ebc4;--gold:#ffca66;--line:#294050}main{max-width:1390px;margin:auto;padding:0 3% 60px}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:20px}strong{font-size:26px;font-style:italic;letter-spacing:-1px}small,.sub,summary{color:#a1bbca}small{font:12px monospace;letter-spacing:1px}b,a,h3{color:var(--mint)}h1,h2,h3,p{margin:10px 0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.7px}button,select{cursor:pointer;background:#152838;color:#edf8ff;padding:9px 13px;border:1px solid #335064;border-radius:7px;font:inherit;max-width:100%}button:hover,select:hover{border-color:var(--mint)}button.on{color:#09151f;background:var(--mint);border-color:transparent;font-weight:650}input{accent-color:var(--mint)}article,aside,.panel{background:#102130;border:1px solid var(--line);border-radius:12px;padding:17px;margin:12px 0}aside{width:360px;position:sticky;top:10px;margin:0}img[hidden]{display:none}img{display:block;width:100%;image-rendering:pixelated;border-radius:6px}#grid{display:flex;align-items:start;gap:18px;margin-top:12px}#mapbox{flex:1;overflow:hidden;border:1px solid var(--line);border-radius:10px;position:relative}canvas{display:block;width:100%}#map{cursor:crosshair}#cursor{position:absolute;height:2px;background:#fff;box-shadow:0 0 7px white;pointer-events:none;width:100%}#slide{width:100%}.events{overflow:auto;max-height:232px;font-size:13px;margin-top:8px}.event{padding:5px 0;border-top:1px solid var(--line);cursor:pointer}.event:hover{background:#233e51}code{color:#b4cfe0}.wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid var(--line);padding:10px}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#acc4d1}td:first-child{font-weight:bold}tr:hover{background:#1d3547}.hot{color:var(--gold);font-weight:bold}#routes button{font-size:13px;margin:3px;padding:6px}#routes{padding:10px 0}summary{cursor:pointer}label{cursor:pointer}section[hidden]{display:none}#filters{gap:9px;font-size:13px}#types{width:100%}#facts{font-variant-numeric:tabular-nums}p{max-width:90ch}.bar{height:6px;background:var(--mint);border-radius:5px}#pick{flex:1;max-width:420px}.pill{color:var(--gold);font-family:monospace}.note{border-left:3px solid var(--gold);padding-left:12px}.thin{font-size:13px}#paneltext{min-height:44px}#graph{max-width:1050px;margin:auto}@media(max-width:850px){#grid{display:block}aside{width:100%;position:static}#pic{max-width:320px}#grid{display:flex;flex-direction:column}#mapbox{width:100%;order:2}nav{gap:5px}button,select{padding:8px}article{padding:10px}}
+</style><main><header><div><strong>OUT<span style="color:var(--mint)">RUNNERS</span></strong>　<small>MD / JP　•　АТЛАС</small></div><nav></nav></header>
+<section><div class="row"><select id="pick"></select><select id="entry"></select><button id="png">Скачать PNG</button></div>
+<details><summary style="margin-top:12px">Все развилки и 32 пути Arcade</summary><div id="routes"></div></details>
+<h1 id="title"></h1><div id="facts" class="sub"></div>
+<div class="row" id="fork" style="margin-top:10px"></div>
+<article><div id="filters" class="row"></div><div class="sub thin">Старт внизу. Нажми на схему или перемести бегунок. Точки показывают команды сценария. Подробности и ограничения собраны в разделе «Методика».</div></article>
+<div id="grid"><div id="mapbox"><canvas id="map"></canvas><div id="cursor"></div></div>
+<aside><div class="row" style="justify-content:space-between"><small id="shot"></small><span class="pill" id="position"></span></div><img id="pic"><input type="range" min="0" id="slide"><div class="row"><button id="prev">−400</button><button id="next">+400</button><button id="locate">На схему</button></div><p id="paneltext"></p><select id="types"></select><div id="events" class="events"></div></aside></div></section>
+<section hidden><small>01 — 09　/　АВТОМАТИЧЕСКАЯ КПП</small><h1>Девять машин на одной прямой</h1><p>Разгон с нуля при полном газе. Первые четыре столбца после КПП показывают число шагов игровой логики до нужной скорости. Чем меньше, тем быстрее. Нажми на название столбца для сортировки.</p><article class="wrap" id="stats"></article>
+<h2>Скорость по шагам</h2><article><canvas id="graph" width="1060" height="375"></canvas><div class="row" id="lines"></div></article>
+<div id="bench"></div><h2>Повороты и обочина</h2><div class="row">Скорость для сравнения <input id="velocity" type="range" min="0" max="14" value="12"><b id="vr"></b></div><article class="wrap" id="grip"></article>
+<p>«Руль» показывает пять уровней команды управления. Снос дан по модулю для пяти положительных кодов поворота при выбранной скорости, без поправки на отрыв. Меньшее число означает более слабое боковое смещение. Габарит вычитается из полуширины дороги при проверке обочины. Чем он меньше, тем дальше можно сместиться от центра.</p>
+<p class="note">У Wild Chaser под газом за границей дороги прибавляется 512 единиц оборотов. У остальных вычитается 1 280. Препятствия и столкновения считаются отдельно.</p>
+<h2>Контакт двух машин</h2><p>Класс контакта определяет, какая доля разницы скоростей применяется к каждой машине. При равном классе обе получают около 7,81%. Если разница в один класс, младшая получает 18,75%, старшая 12,5%. При разнице в два класса это 25% и 5,08%. У идущей сзади машины скорость уменьшается, у передней увеличивается. Игра округляет результат до целых и дополнительно разводит машины в стороны.</p><div id="impact" class="panel wrap"></div><p class="thin sub">Строки обозначают первую машину, столбцы — вторую. Ячейка показывает долю для первой машины. Пять сочетаний классов проверены в памяти эмулятора. Это коэффициенты игрового расчёта, а не физическая масса.</p>
+<h2>Коробка передач</h2><div id="gear" class="wrap panel"></div><p>Делитель преобразует внутренние обороты в целевую скорость. Для каждого переключения указаны шаг и скорость перед пересчётом. На панели скорость растёт максимум на 4 км/ч за шаг.</p></section>
+<section hidden><small>ARCADE　/　1P</small><h1>Кого выберет компьютер</h1><p>В каждой ячейке указано, сколько из восьми фаз дают этого соперника. Номера машин соответствуют таблице автомобилей. Золотом отмечены совпадения с машиной игрока.</p><article id="matrix" class="wrap"></article><article><div class="row"><select id="human"></select>Фаза <select id="phase"></select></div><h2 id="answer"></h2><div id="trace"></div></article><p>При подтверждении машины игра берёт младшие три бита счётчика $FFB708. Если соответствующий бит маски закрыт, игра отступает на три позиции по кругу до разрешённой машины. Все 72 сочетания воспроизведены в эмуляторе. Доли совпадают с вероятностями лишь при равномерном распределении фаз. Одинаковый ритм нажатий может повторять результат.</p>
+<h2>Original</h2><p>Здесь игрок выбирает соперника самостоятельно. Игра учитывает уже пройденных соперников, а трассу определяет машина противника. Последний специальный заезд проходит против Virtua Formula. Нажми на строку, чтобы открыть схему.</p><div id="original" class="wrap panel"></div></section>
+<section hidden><h1>Как читать атлас</h1>
+<article><h3>Дорога</h3><p>Числа вдоль трассы соответствуют счётчику участка $FFA9C6. Один блок длины N занимает 2 × |N| единиц. По вертикали отложена дистанция, по горизонтали показано условное отклонение дороги. Масштаб изгибов подбирается для каждой схемы. Игра хранит коды поворотов и уклонов. Углов в градусах, высот в метрах и координат GPS у неё нет.</p><p>У левой шкалы указан код уклона, у правой — направление и сила поворота. Начальная связка поворотов зависит от стороны предыдущей развилки. Выбор въезда меняет эти сегменты. Фотографии сняты для одного варианта. Рубеж CP, команда выбора ветви и сброс счётчика находятся в разных точках. На финишных трассах схема заканчивается командой GOAL. Сценарий после неё есть в CSV.</p></article>
+<article><h3>Объекты</h3><p>Точка стоит на дистанции срабатывания команды. Для обычных декораций начальная позиция объекта примерно на 100 единиц дальше, для транспорта — на 120. Поперечные ряды показаны схематично. Ширина обочины и движение транспорта меняются. Отдельная колонка справа показывает рамки, указатели и специальные события без точного поперечного положения. Код типа состоит из команды и номера записи. Подписи к объектам даны по внешнему виду, часть обозначена общей категорией.</p><p>В списке рядом с бегунком показаны команды в радиусе 100 единиц. Флаг 4 означает обычный вызов, остальные зависят от игровой ситуации. Часть команд дополнительно отбирается обработчиком, например по выбранной развилке. Количество команд может превышать число одновременно видимых объектов.</p><p>Кадры получены в Genesis Plus GX на TEST11 с отключёнными столкновениями, с интервалом примерно 400 единиц. Переход на выбранный участок задан принудительно. У въезда возможны остатки предыдущей страны. На развилке смена внутреннего номера происходит до обнуления дистанции, поэтому последний снимок иногда заканчивается раньше схемы.</p></article>
+<article><h3>Автомобили</h3><p>Японская версия, 900 шагов на прямой без столкновений. Для проверки отдельно сделано по 2 700 видеокадров с каждой машиной. При каждом изменении показаний сравнивались скорость, обороты и передача. Шаги симуляции нельзя делить на 60 для получения секунд. Диапазон скорости взят по последним 100 шагам. Снос зависит от скорости, силы поворота и преимущества перед соперником. Сравнение не предсказывает победителя на конкретной трассе.</p><p>Нумерация Arcade соответствует внутренним индексам. Номера 31–39 добавлены для удобства. Названия мест сверены по пейзажам и <a href="https://www.sega.jp/genesismini2/jp/assets/manual/pdf/JP_OutRunners.pdf">японской инструкции SEGA</a>. Атлас открывается без сети.</p></article></section></main>
+<script>
+const {C,R}=__DATA__, $=x=>document.getElementById(x), els=q=>[...document.querySelectorAll(q)],opt=(v,t)=>'<option value="'+v+'">'+t+'</option>',num=n=>String(n).padStart(2,'0'),car=i=>num(i+1)+' · '+C[i].name,course=j=>num(j)+' · '+R[j].name+(j>=31?' / '+C[j-31].name:''),hex=n=>'$'+n.toString(16).toUpperCase(),col=['#869fad','#63eac0','#ffc356','#f487b8','#76b9ff','#cd9bfa','#ef795e','#ecee90','#92a1fa','#fc9265'],kinds=['Служебные','Декорации','Транспорт','Над дорогой','Знаки и старт','Особые'],btn=(txt,act)=>'<button onclick="'+act+'">'+txt+'</button>'
+function tab(i){els('section').forEach((e,n)=>e.hidden=n!=i);els('nav button').forEach((e,n)=>e.classList.toggle('on',i==n));scrollTo(0,0)}
+document.querySelector('nav').innerHTML=['Трассы','Машины','Соперники','Методика'].map((t,i)=>btn(t,'tab('+i+')')).join('')
+$('pick').innerHTML=R.map((r,j)=>(j==0?'<optgroup label="Arcade">':j==31?'</optgroup><optgroup label="Original">':'')+opt(j,course(j))).join('')+'</optgroup>'
+function paths(j=0,path=[],side=''){if(!R[j].nxt.length)return '<div><code>'+side+' · '+[...path,j].reduce((a,k)=>a+R[k].end,0)+'</code> '+[...path,j].map((x,i)=>btn(course(x),'openRoad('+x+','+(side[i-1]=='П'?1:-1)+')')).join(' › ')+'</div>';return R[j].nxt.map((n,i)=>paths(n,[...path,j],side+'ЛП'[i])).join('')}
+$('routes').innerHTML=paths()
+let J,r,segments,E,H,Y,X,active=[false,true,true,true,true,true],scale=1
+const key=e=>e[2]+'.'+e[6],label=e=>r.labels[key(e)]||({80:'Чекпоинт',160:'Развилка',120:'Финиш',68:'Смена участка',168:'Зрители',172:'Зрители',176:'Указатель'}[e[2]]||kinds[e[1]])+(e[1]==2?' №'+e[6]:'')
+$('filters').innerHTML=kinds.map((t,i)=>'<label style="color:'+col[i]+'"><input type="checkbox" '+(i?'checked':'')+' onchange="active['+i+']=this.checked;draw()">'+t+'</label>').join('')+'<select id="zoom"><option value="1">Обзор</option><option value="2">×2</option><option value="4">×4</option></select>'
+$('zoom').onchange=()=>{scale=+$('zoom').value;draw()}
+$('pick').onchange=()=>openRoad(+$('pick').value)
+$('entry').onchange=()=>draw()
+$('types').onchange=()=>draw()
+function openRoad(j,side=0){
+ J=j;r=R[j];$('pick').value=j;tab(0);$('routes').parentNode.open=false
+ let from=R.flatMap((a,k)=>a.nxt.includes(j)?[a.nxt.indexOf(j)?1:-1]:[]);$('entry').hidden=!from.length;$('entry').innerHTML=[...new Set(from)].map(x=>opt(x,x==1?'Въезд справа':'Въезд слева')).join('');if(from.includes(side))$('entry').value=side
+ $('title').textContent=course(j);E=r.e.filter(e=>e[0]<=r.end)
+ $('fork').innerHTML=r.nxt.map((n,i)=>btn((i?'Вправо → ':'← Влево ')+course(n),'openRoad('+n+','+(i?1:-1)+')')).join('')||'<span class="pill">GOAL</span>'
+ $('types').innerHTML=opt('','Все типы декораций')+Object.entries(r.labels).filter(([k])=>E.some(e=>key(e)==k)).map(([k,t])=>opt(k,t+' · '+hex(+k.split('.')[0])+'.'+k.split('.')[1]+' ('+E.filter(e=>key(e)==k).length+')')).join('')
+ $('slide').max=r.end;$('slide').value=Math.min(2400,r.end);draw()
+}
+const match=e=>active[e[1]]&&(!$('types').value||key(e)==$('types').value)
+function draw(){
+ let a=$('map'),c=a.getContext('2d'),side=+$('entry').value||-1
+ segments=r.g.filter(s=>s[0]<r.end).map(([d,n,h,k,f])=>[d,Math.min(n,r.end-d),h,f?2*side*f:k])
+ let ev=E.filter(match),turns=segments.filter(s=>s[3])
+ $('facts').textContent=r.end.toLocaleString('ru')+' ед.　 /　'+turns.length+' блоков поворота　 /　'+E.filter(e=>e[1]).length+' команд объектов　 /　'+r.pics.length+' кадров'
+ H=Math.max(1380,Math.round(r.end*.235))*scale;a.width=1040;a.height=H+262;Y=d=>H+166-d*H/r.end
+ let xs=[0],slope=0,m=0
+ for(let [d,n,h,k] of segments)for(let i=0;i<n;i++){slope+=(-k-slope)*.009;m+=slope;xs.push(m)}
+ let lo=Math.min(...xs),hi=Math.max(...xs),factor=Math.min(.35,420/Math.max(1,hi-lo));X=d=>508+(xs[Math.round(d)]-(hi+lo)/2)*factor
+ function line(points,color,w){c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+ function txt(t,x,y,size,color='#b9ccdb',align='left'){c.fillStyle=color;c.font='600 '+size+'px Arial,sans-serif';c.textAlign=align;c.fillText(t,x,y)}
+ c.fillStyle='#0c1e2b';c.fillRect(0,0,a.width,a.height);txt('OUTRUNNERS     /     '+(J<31?'ARCADE':'ORIGINAL')+'     •     JAPAN',30,36,17,col[1]);txt(course(J),30,82,32,'white')
+ txt($('entry').hidden?'':$('entry').selectedOptions[0].text,1008,37,18,col[2],'right')
+ txt('ДИСТ.',24,133,16);txt('УКЛОН',118,133,16);txt('ПОВОРОТ',790,133,16);txt('СОБЫТИЯ',917,133,16)
+ for(let d=0;d<r.end-100/scale;d+=scale>1?200:500){let y=Y(d);line([[92,y],[1010,y]],'#254053',1);txt(d,80,y+6,18,'#96acbc','right')}
+ for(let [d,n,h,k] of segments){let y=Y(d+n),height=Y(d)-y
+  for(let [x,v] of [[145,h],[835,k]])if(v){let color=v>0?col[1]:col[2];c.fillStyle=color;c.fillRect(x,y+1,-v*7,Math.max(1,height-2));if(height>16)txt(x==145?(v>0?'+':'')+v:(v>0?'Л':'П')+Math.abs(v),x==145?99:882,y+height/2+6,16,color)}
+ }
+ let pts=[];for(let i=0;i<=r.end;i+=3)pts.push([X(i),Y(i)]);pts.push([X(r.end),Y(r.end)]);c.lineJoin='round'
+ line(pts,'#688497',84);line(pts,'#30495e',79);c.setLineDash([12,12]);line(pts,'#b1c6d3',2);c.setLineDash([])
+ for(let e of ev){let [d,t,k,arg,flag,lane]=e,y=Y(d),x=t==1?X(d)+(lane<4?1:-1)*(51+12*(lane<4?3-lane:lane-4)):t==2?X(d)+(lane-1.5)*15:924+t*15
+ c.fillStyle=col[t];c.globalAlpha=flag==4?1:.75
+ if(t==1)c.fillRect(x-4,y-2,8,4);else if(t==2)c.fillRect(x-5,y-7,10,14);else{c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fill()}c.globalAlpha=1}
+ for(let [d,t,k] of E)if(k==80||k==160||k==120||k==68){let y=Y(d);line([[196,y],[775,y]],col[2],2);txt(({80:'CP',160:'ВЫБОР',120:'GOAL',68:'ПЕРЕХОД'})[k]+'  '+d,202,y-4,15,col[2])}
+ txt('СТАРТ   ↑',X(0),H+193,17,'white','center');let x=24;for(let t=0;t<6;t++)if(active[t]){txt('● '+kinds[t],x,H+235,16,col[t]);x+=c.measureText('● '+kinds[t]).width+26}
+ update()
+}
+function update(){
+ let d=+$('slide').value,[p,n,h,k]=segments.find(s=>s[0]+s[1]>d)||segments.at(-1),q=r.pics.reduce((a,b)=>!a||Math.abs(b[0]-d)<Math.abs(a[0]-d)?b:a,null)
+ $('position').textContent=d+' / '+r.end;$('cursor').style.top=Y(d)/$('map').height*100+'%';$('shot').textContent=q?'КАДР ≈ '+q[0]:'БЕЗ КАДРОВ';$('pic').hidden=!q;if(q&&$('pic').dataset.id!=J+'_'+q[0]){$('pic').src='data:image/png;base64,'+q[1];$('pic').dataset.id=J+'_'+q[0]}
+ $('paneltext').innerHTML='<b>'+(k?(k>0?'Влево ':'Вправо ')+Math.abs(k):'Прямо')+'</b>　уклон '+(h>0?'+':'')+h+'<br><span class="sub">Сегмент '+p+' – '+(p+n)+'</span>'
+ $('events').innerHTML=E.filter(e=>match(e)&&Math.abs(e[0]-d)<=100).sort((a,b)=>a[0]-b[0]).map(e=>'<div class="event" onclick="move('+e[0]+')"><span style="color:'+col[e[1]]+'">'+e[0]+'　'+label(e)+'</span> '+(e[1]==1?(e[5]<4?'справа':'слева'):e[1]==2?'ряд '+e[5]:'')+'<br><code>'+hex(e[2])+' / '+hex(e[3])+'　флаг '+e[4]+(e[7]!=null?'　≈ '+e[7]:'')+'</code></div>').join('')||'В пределах ±100 нет выбранных событий'
+}
+function move(d){$('slide').value=Math.round(d);update()}
+$('slide').oninput=update;$('next').onclick=()=>move(+$('slide').value+400);$('prev').onclick=()=>move(+$('slide').value-400);$('locate').onclick=()=>$('cursor').scrollIntoView({block:'center'})
+$('map').onclick=e=>move((H+166-e.offsetY*$('map').height/$('map').clientHeight)*r.end/H)
+$('png').onclick=()=>{let a=document.createElement('a');a.href=$('map').toDataURL();a.download='OutRunners_'+num(J)+'.png';a.click()}
+function table(head,rows,click=''){return '<table><thead><tr>'+head.map((x,i)=>'<th '+(click?'style="cursor:pointer" onclick="'+click+'('+i+')"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+let last=-1,dir=1
+function stats(i=0){
+ dir=last==i?-dir:1;last=i
+ let rows=C.map((c,j)=>[car(j),c.ratios.length,...c.times,Math.max(...c.speed),Math.min(...c.speed.slice(-100))+'–'+Math.max(...c.speed.slice(-100))])
+ rows.sort((a,b)=>dir*(''+a[i]).localeCompare(''+b[i],'ru',{numeric:true}))
+ $('stats').innerHTML=table(['Модель','КПП','0–100','0–200','0–300','0–400','Пик','На пределе'].map((x,n)=>x+(n==i?dir>0?' ↑':' ↓':'')),rows,'stats')
+}
+$('impact').innerHTML=table(['Модель','Класс',...C.map((c,j)=>num(j+1))],C.map((c,i)=>[car(i),c.mass,...C.map(v=>([25,18.75,7.8125,12.5,5.078125][c.mass-v.mass+2]).toLocaleString('ru',{maximumFractionDigits:2})+'%')]))
+if(C[0].frames.length)$('bench').innerHTML='<h2>Замер в эмуляторе</h2><p>Секунды от первого кадра подачи газа до достижения скорости. Время оценено по числу видеокадров при 60 Гц в одной тестовой сцене TEST11. В нагруженной сцене темп логики меняется.</p><div class="wrap panel">'+table(['Модель','0–100','0–200','0–300','0–400'],C.map((c,i)=>[car(i),...c.frames.map(f=>(f/60).toFixed(2).replace('.',',')+' с')]))+'</div>'
+function grip(){let v=+$('velocity').value;$('vr').textContent=v*32+'–'+(v*32+31)+' км/ч'
+ $('grip').innerHTML=table(['Модель','Руль 1 → 5','Снос 1','2','3','4','5','Габарит','Δ оборотов'],C.map((c,j)=>[car(j),c.steer.join(' · '),...c.pull[v],c.width,-c.edge]))}
+$('velocity').oninput=grip
+$('gear').innerHTML=table(['Модель','Делители','Повышение передачи, шаг / км/ч'],C.map((c,j)=>[car(j),c.ratios.join(' · '),c.shifts.map(([t,g,v])=>t+' / '+v).join('　')]))
+$('lines').innerHTML=C.map((c,j)=>'<label style="color:'+col[j+1]+'"><input type="checkbox" checked onchange="plot()">'+c.name+'</label>').join('')
+function plot(){let a=$('graph'),c=a.getContext('2d');c.clearRect(0,0,a.width,a.height);c.font='15px Arial';c.fillStyle='#c2dae6'
+ for(let i=0;i<=500;i+=100){let y=332-i*.6;c.fillText(i,4,y+4);c.fillRect(43,y,980,.5)}
+ for(let i=0;i<=400;i+=50)c.fillText(i,43+i*2.45,356)
+ C.forEach((v,j)=>{if(!els('#lines input')[j].checked)return;c.strokeStyle=col[j+1];c.lineWidth=2.7;c.beginPath();c.moveTo(43,332);v.speed.slice(0,400).forEach((x,t)=>c.lineTo(43+(t+1)*2.45,332-x*.6));c.stroke()});c.fillText('км/ч',4,15);c.fillText('шаг',976,375)}
+$('matrix').innerHTML=table(['Выбор игрока','Маска',...C.map((c,i)=>num(i+1))],C.map((c,i)=>[car(i),c.mask,...C.map((v,j)=>{let n=c.opp.filter(t=>t==j+1).length;return n?'<span class="'+(i==j?'hot':'')+'">'+n+'/8</span>':'·'})]))
+$('human').innerHTML=C.map((c,i)=>opt(i,car(i))).join('');$('phase').innerHTML=Array.from({length:8},(_,i)=>opt(i,i)).join('')
+function cpu(){let h=+$('human').value,c=C[h],p=+$('phase').value,t=[p];while(!(Number(c.mask)>>t.at(-1)&1))t.push((t.at(-1)+5)%8)
+ $('answer').textContent='Соперник　'+car(c.opp[p]-1);$('trace').textContent='Маска '+c.mask+'　 /　 Проверка битов　'+t.join(' → ')}
+$('human').onchange=$('phase').onchange=cpu
+$('original').innerHTML=table(['Соперник','Место','До финиша'],C.map((c,j)=>[btn(car(j),'openRoad('+(j+31)+')'),R[j+31].name,R[j+31].end]))
+els('#original tbody tr').forEach((t,i)=>{t.style.cursor='pointer';t.onclick=()=>openRoad(i+31)})
+stats();grip();plot();cpu();openRoad(0)
+</script></html>

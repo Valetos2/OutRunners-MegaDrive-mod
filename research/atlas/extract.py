@@ -41,7 +41,8 @@ for j,name in enumerate(cars):
         obs=json.loads((cap/f'long{j}.json').read_text())
         assert len(obs)<=len(changes) and all(x[1:]==y for x,y in zip(obs,changes))
         print(name,times,min(speed[-100:]),max(speed),max(x[1] for x in obs),next(((k,y,x[1:]) for k,(x,y) in enumerate(zip(obs,changes)) if x[1:]!=y),'ok'))
-    C.append(dict(name=name,ratios=ratios,steer=steer,pull=pull,times=times,speed=speed,shifts=shifts,mask=hex(mask),opp=opp,width=u(0xbd3a+j*24),edge=s(0xf15a+2*j)))
+    C.append(dict(name=name,mass=u(0x112ec+j*10),
+                  frames=[next(f+1 for f,v,_,_ in obs if v>=h) for h in (100,200,300,400)] if cap else [],ratios=ratios,steer=steer,pull=pull,times=times,speed=speed,shifts=shifts,mask=hex(mask),opp=opp,width=u(0xbd3a+j*24),edge=s(0xf15a+2*j)))
 if cap:
     probes=[list(map(int,l.split()[:5])) for l in (cap/'rlog').read_text().splitlines()]
     assert len({(j,i) for j,i,*_ in probes})==72
@@ -49,7 +50,15 @@ if cap:
         assert j==z and x==y==C[j]['opp'][(i+1)%8]-1
     table('probes','Игрок Счётчик_до Фаза Выбор_меню Соперник_гонки',[[j+1,i,(i+1)%8,x+1,y+1] for j,i,x,y,z in sorted(probes)])
     table('measured','Машина Видеокадр_с_нуля км/ч Обороты_код Передача',[[j+1,f,v,r,g+1] for j in range(9) for f,v,r,g in json.loads((cap/f'long{j}.json').read_text())])
-table('cars','№ Модель Передач Пик Минимум_последних_100 100 200 300 400 Руль_5 Снос_384_3 Габарит Край',[[j+1,c['name'],len(c['ratios']),max(c['speed']),min(c['speed'][-100:]),*c['times'],c['steer'][4],c['pull'][12][2],c['width'],c['edge']] for j,c in enumerate(C)])
+table('cars','№ Модель Передач Пик Минимум_последних_100 100 200 300 400 Руль_5 Снос_384_3 Габарит Край Класс_контакта',[[j+1,c['name'],len(c['ratios']),max(c['speed']),min(c['speed'][-100:]),*c['times'],c['steer'][4],c['pull'][12][2],c['width'],c['edge'],c['mass']] for j,c in enumerate(C)])
+contacts=[]
+for i,x in enumerate(C):
+    for j,y in enumerate(C):
+        diff=y['mass']-x['mass']
+        a,z=[(0x1400,0x1400),(0x3000,0x2000),(0x4000,0xd00)][abs(diff)]
+        if diff<0:a,z=z,a
+        contacts.append([i+1,j+1,x['mass'],y['mass'],hex(a),hex(z),a/65536,z/65536])
+table('contact','P1 P2 Класс_1 Класс_2 AF00 AF02 Доля_1 Доля_2',contacts)
 table('acceleration','Машина Шаг км/ч Обороты_код Передача',curves)
 table('rivals','Игрок Модель Маска Фаза Соперник Модель_CPU',rivals)
 P=[]
@@ -90,6 +99,15 @@ for j,(a,o) in enumerate(P):
             pics.append([int(f.stem.split('_')[1]),base64.b64encode(f.read_bytes()).decode()])
     R.append(dict(name=names[j],nxt=nxt,end=stop,g=g,e=e,pics=pics,labels={f"{k}.{r}":describe(k,r) for _,kind,k,_,_,_,r,_ in e if kind==1}))
     idx.append([j,'Arcade' if j<31 else 'Original',names[j],stop,*([*nxt] if nxt else ['','']),cars[j-31] if j>=31 else '',hex(a),hex(o)])
+def paths(j=0,steps='',route=()):
+    route=(*route,j)
+    if not R[j]['nxt']:
+        yield [steps,*route,R[j]['name'],sum(R[n]['end'] for n in route)]
+    for i,k in enumerate(R[j]['nxt']):
+        yield from paths(k,steps+'ЛП'[i],route)
+routes=list(paths())
+assert len(routes)==32
+table('paths','Направления Старт I II III IV V Финиш Сумма_счётчиков',routes)
 table('courses','ID Режим Место Конец Лево Право Соперник Геометрия Сценарий',idx)
 table('geometry','ID Адрес Начало Длина Уклон Поворот Въезд',geo)
 table('events','ID Адрес Позиция Класс Команда Аргумент Условие Ряд_поперёк Тип Позиция_оценка Обработчик Описание',events)
