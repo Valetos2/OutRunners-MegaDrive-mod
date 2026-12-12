@@ -28,8 +28,8 @@ crowd_y:
  movem.l (sp)+,d1-d2
  rts
 crowd_limit:
- dc.b 0,0,0,0,0,0,0,0,0,0,0,108,119,116,119,112
- dc.b 0,0,0,0,0,0,0,0,0,0,112,119,119,119,108,0
+ dc.b 0,0,0,0,0,0,0,0,0,0,0,108,119,116,119,120
+ dc.b 0,0,0,0,0,0,0,0,0,0,120,119,119,119,108,0
 sleigh_y:
  muls.w #200,d0
  divs.w #88,d0
@@ -53,6 +53,10 @@ cast_fixed:
 cast_y:
  move.l d1,-(sp)
  move.l (a5),d1
+ cmpi.l #$5b534,d1
+ beq.w .police
+ cmpi.l #$5e0ea,d1
+ beq.w .police
  cmpi.l #$5bca0,d1
  beq.w .police
  cmpi.l #$5e86e,d1
@@ -158,6 +162,8 @@ partner_y:
  bne.s .done
  cmpi.w #4,4(a5)
  bcs.s .done
+ cmpi.w #6,4(a5)
+ bcc.s .done
  addq.w #6,d0
  rts
 .push:
@@ -200,4 +206,22 @@ toss_p2:
  rts
 .normal:
  cmpi.w #264,$28(a5)
+ rts
+
+; Start the original accelerating fall above the visible frame.
+bouquet_p1:
+ tst.b $ff827f
+ bne.s .native
+ move.w #12,$28(a5)
+ rts
+.native:
+ move.w #128,$28(a5)
+ rts
+bouquet_p2:
+ cmpi.b #1,$ff827f
+ bne.s .native
+ move.w #124,$28(a5)
+ rts
+.native:
+ move.w #244,$28(a5)
  rts
