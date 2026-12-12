@@ -92,6 +92,9 @@ sprite_second:
  ; parts of ending actors / parked cars, which must stay visible.
  tst.b $ff8270
  beq.s .hide
+ cmpi.w #1,$ffd91a
+ bne.s .normal
+ move.w a0,$ffd91a
 .normal:
  move.l $20(a5),d0
  rts
@@ -159,6 +162,10 @@ sprite_complete:
  cmpi.b #2,$ff827f
  beq.s .done
  movem.l d0-d5,-(sp)
+ tst.w $ffd91a
+ bpl.s .ordered
+ bsr.w behind_crowd
+.ordered:
  movem.l $ff816e,d0-d5
  ; Publish the bank and both descriptors together.
  move.w sr,-(sp)
@@ -235,8 +242,30 @@ sprite_begin:
  bne.s .done
  cmpi.b #2,$ff827f
  beq.s .done
+ clr.w $ffd91a
  cmpi.w #$5a08,$ffd918
  beq.s .done
  lea $ffffda00.w,a0
 .done:
+ rts
+
+; The falling passenger uses two adjacent entries. Move that chain to
+; the end of the VDP traversal, behind the spectators. A0 is the terminator.
+behind_crowd:
+ move.l a1,-(sp)
+ movea.w $ffd91a,a1
+ move.l a0,d0
+ sub.l a1,d0
+ cmpi.l #24,d0
+ bcs.s .done
+ cmpi.l #624,d0
+ bhi.s .done
+ move.b -5(a1),d0
+ cmpi.b #3,d0
+ bcs.s .done
+ move.b 11(a1),-5(a1)
+ move.b -5(a0),11(a1)
+ move.b d0,-5(a0)
+.done:
+ movea.l (sp)+,a1
  rts

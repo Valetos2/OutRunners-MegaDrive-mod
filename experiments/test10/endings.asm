@@ -121,7 +121,7 @@ cast_y:
 .camera:
  tst.w 8(a5)
  bne.s .native
- cmpi.w #5,4(a5)
+ cmpi.w #4,4(a5)
  bcs.s .native
  addi.w #228,d0
  bra.s .done
@@ -156,7 +156,7 @@ partner_y:
 .camera:
  tst.w 8(a5)
  bne.s .done
- cmpi.w #5,4(a5)
+ cmpi.w #4,4(a5)
  bcs.s .done
  addq.w #6,d0
  rts
@@ -177,6 +177,7 @@ partner_y:
  add.w d0,d0
  bra.s .start
 .fall:
+ move.w #1,$ffd91a
  subi.w #30,d0
 .start:
  addi.w #304,d0
