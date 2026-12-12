@@ -78,6 +78,20 @@ native_scroll:
 .full:
  jmp $526.w
 stage_sprite_dma:
+ cmpi.l #$b498,$ff808c
+ bne.s .ready
+ cmpi.b #2,$ff827f
+ beq.s .ready
+ cmpi.w #$5a08,$ffd918
+ bne.s .ready
+ ; DMA starts 16 bytes before the generated entries. Mirror HUD masks.
+ movem.l d0-d3,-(sp)
+ movem.l $ff8280,d0-d3
+ movem.l d0-d3,$ffd9f0
+ movem.l (sp)+,d0-d3
+ jsr alternate_sat_dma
+ jmp $b508.l
+.ready:
  jsr original_sat_dma
  jmp $b508.l
 stage_p1_dma:
@@ -87,8 +101,11 @@ stage_p1_dma:
  beq.s .skip
  cmpi.b #2,$ff827f
  beq.s .native
+ cmpi.w #$5a08,$ffd918
+ beq.s .snapshot
  cmpi.w #$5a07,$ffd918
  bne.s .native
+.snapshot:
  jsr snapshot_p1_dma
  bra.s .skip
 .native:
@@ -102,8 +119,11 @@ stage_p2_dma:
  beq.s .skip
  cmpi.b #2,$ff827f
  beq.s .native
+ cmpi.w #$5a08,$ffd918
+ beq.s .snapshot
  cmpi.w #$5a07,$ffd918
  bne.s .native
+.snapshot:
  jsr snapshot_p2_dma
  bra.s .skip
 .native:

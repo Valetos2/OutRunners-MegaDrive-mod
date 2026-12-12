@@ -160,8 +160,16 @@ sprite_complete:
  beq.s .done
  movem.l d0-d5,-(sp)
  movem.l $ff816e,d0-d5
+ ; Publish the bank and both descriptors together.
+ move.w sr,-(sp)
+ ori.w #$700,sr
  movem.l d0-d5,$ffd900
  move.w #$5a07,$ffd918
+ cmpa.w #$da00,a0
+ bcs.s .published
+ move.w #$5a08,$ffd918
+.published:
+ move.w (sp)+,sr
  movem.l (sp)+,d0-d5
 .done:
  move.b $ff8106,d0
@@ -216,4 +224,19 @@ ending_y:
  addi.w #128,d0
 .done:
  movem.l (sp)+,d1-d3
+ rts
+
+; The second bank uses idle space in the split-mode HInterrupt program.
+; Native mode rebuilds that program and always writes to the original SAT.
+sprite_begin:
+ clr.b $ff8106
+ lea $ffff8290.w,a0
+ cmpi.l #$b498,$ff808c
+ bne.s .done
+ cmpi.b #2,$ff827f
+ beq.s .done
+ cmpi.w #$5a08,$ffd918
+ beq.s .done
+ lea $ffffda00.w,a0
+.done:
  rts

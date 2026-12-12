@@ -74,6 +74,8 @@ for src in dict.fromkeys(source):lines += ['move.l (a0)+,d0']+['move.l d0,(a2)+'
 lines += ['rts','sprite_dma:','move.w #$148,$ff8280','move.w #$148,$ff8288','jsr $510.w','jsr original_sat_dma','jmp $526.w']
 for name,a,z in [('sat',0xb4e4,0xb508),('p1',0xb508,0xb54c),('p2',0xb54c,0xb590)]:
  lines += ['original_'+name+'_dma:']+[f'dc.w ${int.from_bytes(base[i:i+2],"big"):04x}'for i in range(a,z,2)]+['rts']
+# $FFD9F0 / 2 = $7FECF8. Two permanent masks precede 78 generated entries.
+lines += ['alternate_sat_dma:','move.l #$95f896ec,4(a6)']+[f'dc.w ${int.from_bytes(base[i:i+2],"big"):04x}'for i in range(0xb4ec,0xb508,2)]+['rts']
 for name,a,z in [('p1',0xb508,0xb54c),('p2',0xb54c,0xb590)]:
  raw=bytearray(base[a:z])
  for old in [0x816e,0x8172,0x8174,0x8178,0x817a,0x817e,0x8180,0x8184]:raw=raw.replace(struct.pack('>H',old),struct.pack('>H',0xd900+old-0x816e))
@@ -118,6 +120,7 @@ jmp(0xb4e4,'stage_sprite_dma',8)
 jmp(0xb508,'stage_p1_dma',8)
 jmp(0xb54c,'stage_p2_dma',8)
 jmp(0xb59c,'native_scroll',8)
+jmp(0x97e,'sprite_begin',8,0x4eb9)
 jmp(0xa32,'sprite_complete',6,0x4eb9)
 jmp(0x994,'sprite_select',8,0x4eb9)
 jmp(0x9ba,'sprite_y',6,0x4eb9)
