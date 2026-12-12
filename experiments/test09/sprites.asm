@@ -1,0 +1,212 @@
+; 8270/71 are temporary classification, set once per object.
+sprite_select:
+ movea.w 4(a1),a5
+ cmpi.l #$b498,$ff808c
+ bne.w .normal
+ cmpi.b #2,$ff827f
+ beq.w .normal
+ clr.w $ff8270
+ move.l (a5),d0
+ cmpi.l #$5b08e,d0
+ bcs.s .ordinary
+ cmpi.l #$60822,d0
+ bcc.s .ordinary
+ move.b #1,$ff8270
+ cmpi.l #$5dc3e,d0
+ bcs.s .selected
+ move.b #1,$ff8271
+ bra.s .selected
+.ordinary:
+ cmpa.w #$8980,a5
+ beq.s .p1car
+ cmpa.w #$89c0,a5
+ beq.s .p1car
+ cmpa.w #$8a00,a5
+ beq.s .p2car
+ cmpa.w #$8a40,a5
+ beq.s .p2car
+ cmpa.w #$8a80,a5
+ beq.s .rival
+ cmpa.w #$8ac0,a5
+ bcs.s .selected
+ move.b $32(a5),d0
+ andi.b #1,d0
+ move.b d0,$ff8271
+ bra.s .selected
+.rival:
+ cmpi.w #$f0,$28(a5)
+ bcs.s .selected
+ move.b #1,$ff8271
+ bra.s .selected
+.p1car:
+ tst.l $ff89e0
+ beq.s .selected
+ move.b #1,$ff8270
+ bra.s .selected
+.p2car:
+ move.b #1,$ff8271
+ tst.l $ff8a60
+ beq.s .selected
+ move.b #1,$ff8270
+.selected:
+ move.b $ff827f,d0
+ cmp.b $ff8271,d0
+ bne.w .hide
+ move.w $28(a5),d0
+ bsr project_y
+ move.w d0,$ff8272
+ tst.b $ff8270
+ beq.s .normal
+ tst.l $20(a5)
+ beq.s .normal
+ move.w $2a(a5),d0
+ cmpi.w #4,d0
+ bcs.s .second_store
+ tst.l $1c(a5)
+ beq.s .second_project
+ cmpi.w #4,$28(a5)
+ bcs.s .second_project
+ sub.w $28(a5),d0
+ add.w $ff8272,d0
+ bra.s .second_store
+.second_project:
+ bsr project_y
+.second_store:
+ move.w d0,$ff8274
+.normal:
+ move.l $1c(a5),d0
+ rts
+.hide:
+ moveq #0,d0
+ rts
+sprite_second:
+ cmpi.l #$b498,$ff808c
+ bne.s .normal
+ cmpi.b #2,$ff827f
+ beq.s .normal
+ move.b $ff827f,d0
+ cmp.b $ff8271,d0
+ bne.s .hide
+ ; Ordinary world objects use only primary mappings; secondary can be real
+ ; parts of ending actors / parked cars, which must stay visible.
+ tst.b $ff8270
+ beq.s .hide
+.normal:
+ move.l $20(a5),d0
+ rts
+.hide:
+ moveq #0,d0
+ rts
+sprite_y:
+ cmpi.l #$b498,$ff808c
+ bne.s .original
+ cmpi.b #2,$ff827f
+ beq.s .original
+ move.w $ff8272,(a0)
+ add.w d1,(a0)+
+ rts
+.original:
+ move.w $28(a5),(a0)
+ add.w d1,(a0)+
+ rts
+sprite_y_second:
+ cmpi.l #$b498,$ff808c
+ bne.s .original
+ cmpi.b #2,$ff827f
+ beq.s .original
+ move.w $ff8274,(a0)
+ add.w d1,(a0)+
+ rts
+.original:
+ move.w $2a(a5),(a0)
+ add.w d1,(a0)+
+ rts
+project_y:
+ ; VDP uses 9-bit Y. Overhead object LSR leaves bit 15 set on negative halves.
+ andi.w #$1ff,d0
+ cmpi.w #4,d0
+ bcs.s .done
+ subi.w #128,d0
+ tst.b $ff8271
+ beq.s .scale
+ subi.w #112,d0
+.scale:
+ tst.b $ff8270
+ bne.w ending_y
+ muls.w #200,d0
+ divs.w #88,d0
+ addi.w #128,d0
+ tst.b $ff8270
+ bne.s .lift
+ cmpa.w #$8980,a5
+ beq.s .lift
+ cmpa.w #$8a00,a5
+ bne.s .done
+.lift:
+ subi.w #16,d0
+.done:
+ rts
+; Keep car graphics DMA descriptors paired with the completed SAT.
+sprite_complete:
+ clr.l (a0)
+ cmpi.l #$b498,$ff808c
+ bne.s .done
+ cmpi.b #2,$ff827f
+ beq.s .done
+ movem.l d0-d5,-(sp)
+ movem.l $ff816e,d0-d5
+ movem.l d0-d5,$ffd900
+ move.w #$5a07,$ffd918
+ movem.l (sp)+,d0-d5
+.done:
+ move.b $ff8106,d0
+ rts
+
+; D0 is owner-local screen Y. Keep actors attached to the unscaled parked
+; car, then interpolate departing vehicles between the native horizon and
+; the fullscreen car anchor (202).
+ending_y:
+ movem.l d1-d3,-(sp)
+ cmpa.w #$8980,a5
+ beq.s .p1_actor
+ cmpa.w #$8a00,a5
+ bne.s .vehicle
+ tst.l $ff8a60
+ beq.s .vehicle
+ cmpi.w #4,$ff8a6a
+ bcc.s .actor
+ bra.s .vehicle
+.p1_actor:
+ tst.l $ff89e0
+ beq.s .vehicle
+ cmpi.w #4,$ff89ea
+ bcs.s .vehicle
+.actor:
+ addi.w #234,d0
+ bra.s .done
+.vehicle:
+ move.w $ffaa18,d1
+ tst.b $ff8271
+ beq.s .horizon
+ move.w $ffac18,d1
+ subi.w #112,d1
+.horizon:
+ ; Sanity fallback for transition frames with non-race horizon values.
+ cmpi.w #87,d1
+ bls.s .valid
+ moveq #40,d1
+.valid:
+ move.w #96,d3
+ sub.w d1,d3
+ sub.w d1,d0
+ muls.w #200,d1
+ divs.w #88,d1
+ move.w #202,d2
+ sub.w d1,d2
+ muls.w d2,d0
+ divs.w d3,d0
+ add.w d1,d0
+ addi.w #128,d0
+.done:
+ movem.l (sp)+,d1-d3
+ rts
