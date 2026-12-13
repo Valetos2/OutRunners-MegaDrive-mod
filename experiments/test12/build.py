@@ -3,6 +3,7 @@ import subprocess,struct,hashlib,json
 import argparse
 parser=argparse.ArgumentParser(description='Assemble OutRunners TEST12; original ROM stays local.')
 parser.add_argument('base_rom');parser.add_argument('output');parser.add_argument('--vasm',default='vasmm68k_mot');parser.add_argument('--build-dir',default='build/test12')
+parser.add_argument('--last-win',action='store_true',help='Replace the course record on any two-human Arcade victory')
 args=parser.parse_args()
 source_root=Path(__file__).resolve().parent
 build_dir=Path(args.build_dir);build_dir.mkdir(parents=True,exist_ok=True)
@@ -84,6 +85,7 @@ lines += ['main_tail:','jsr $d50.w','jmp $34e.w']
 for n in ['sprites','extended','views','controls','cheat','sound','bridge_fix','music','endings']:lines += (source_root/f'{n}.asm').read_text().splitlines()
 # SRAM routines execute below 2MB while the upper ROM is banked out.
 sram_lines=['org $68000']+(source_root/'sram.asm').read_text().splitlines()
+if args.last_win:sram_lines+=(source_root/'last_win.asm').read_text().splitlines()
 (build_dir/'sram_low.asm').write_text('\n'.join(l if l.endswith(':') or ' equ ' in l else ' '+l for l in sram_lines)+'\n')
 subprocess.run([args.vasm,'-m68000','-Fbin','-quiet','-L',str(build_dir/'sram_low.lst'),'-o',str(build_dir/'sram_low.bin'),str(build_dir/'sram_low.asm')],check=True)
 low_syms={}
@@ -115,6 +117,9 @@ for a,name in [(0xa4b0,'sram_car'),(0x649d6,'sram_car'),(0xaeda,'jingle_title')]
 # slot calculation and time selection ahead of the common SRAM commit.
 assert base[0x60d22:0x60d2c].hex()=='31400004484011400003'
 jmp(0x60d22,'sram_name',10,0x4eb9)
+if args.last_win:
+ assert base[0xd4cc:0xd4d2].hex()=='0c380040aefc'
+ jmp(0xd4cc,'record_threshold',6,0x4eb9)
 jmp(0x360,'main_tail',8)
 jmp(0x352,'control_hook',8,0x4eb9)
 jmp(0xaaf6,'race_init',8,0x4eb9)
