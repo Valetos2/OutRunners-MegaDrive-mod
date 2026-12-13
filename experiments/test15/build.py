@@ -90,8 +90,9 @@ caption = 'X - DELETE SAVE'
 font = {' ':0, '-':0x8029, **{chr(65+i):0x800b+i for i in range(26)}}
 assert len(caption)==15
 lines[lines.index(' dc.w @DELETE_CAPTION@')] = ' dc.w '+','.join(f'${font[ch]:04x}' for ch in caption)
-from atlas import screen
+from atlas import screen,layout
 patterns,grid=screen()
+lines+=["qr_text:","dc.w "+",".join(map(str,layout())),"dc.w 0"]
 lines+=(source_root/"atlas.asm").read_text().splitlines()
 for label,raw in [("qr_tiles",patterns),("qr_grid",grid)]:
  lines.append(label+":")
@@ -130,8 +131,8 @@ assert base[0x1478:0x1480]==bytes.fromhex('21fc000016c88a00')
 jmp(0x1478,'p2_goal',8,0x4eb9)
 assert base[0x60a26:0x60a2e].hex()=='22d8229041f8b616'
 jmp(0x60a26,'name_highlight',8,0x4eb9)
-assert base[0x38a4:0x38aa].hex()=='41f881144298'
-jmp(0x38a4,'atlas_screen',6,0x4eb9)
+assert base[0x71e8:0x71f0].hex()=='46fc27004278b796'
+jmp(0x71e8,'atlas_screen',8)
 jmp(0x334,'sram_boot',10,0x4eb9)
 for a,name in [(0xa4b0,'sram_car'),(0x649d6,'sram_car'),(0xaeda,'jingle_title')]:jmp(a,name,6,0x4eb9)
 # Both controllers use the same winner record. Keep native P2 ownership,
@@ -203,7 +204,8 @@ for a,label,sfx,tail in [
 assert base[0x113a:0x1142].hex()=='217c0000114a0000'
 jmp(0x113a,'course_sound_init',8)
 
-# Longword alignment also keeps the TEST13 delta IPS non-shrinking.
+# Retain standard TEST14 length for an IPS that never needs truncation.
+b.extend(bytes(max(0,2759844-len(b))))
 b.extend(bytes((-len(b))%4))
 assert len(b)<0x300000
 b[0x1b0:0x1bc]=b'RA'+bytes.fromhex('f8200020000100203fff')
