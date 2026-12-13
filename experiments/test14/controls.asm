@@ -26,8 +26,11 @@ control_hook:
 .title:
  cmpi.l #$3a78,$ff809a
  bne.w .objects
+ cmpi.b #2,$ff827c
+ beq.s .qr_start
  btst #7,$ff8082
  beq.w .objects
+.qr_start:
  jsr $3aa2.l
  clr.w $ffb834
  move.b #1,$ff827c

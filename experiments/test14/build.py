@@ -90,6 +90,12 @@ caption = 'X - DELETE SAVE'
 font = {' ':0, '-':0x8029, **{chr(65+i):0x800b+i for i in range(26)}}
 assert len(caption)==15
 lines[lines.index(' dc.w @DELETE_CAPTION@')] = ' dc.w '+','.join(f'${font[ch]:04x}' for ch in caption)
+from atlas import screen
+patterns,grid=screen()
+lines+=(source_root/"atlas.asm").read_text().splitlines()
+for label,raw in [("qr_tiles",patterns),("qr_grid",grid)]:
+ lines.append(label+":")
+ for i in range(0,len(raw),32):lines.append("dc.b "+",".join(f"${c:02x}" for c in raw[i:i+32]))
 # SRAM routines execute below 2MB while the upper ROM is banked out.
 sram_lines=['org $68000']+(source_root/'sram.asm').read_text().splitlines()
 (build_dir/'sram_low.asm').write_text('\n'.join(l if l.endswith(':') or ' equ ' in l else ' '+l for l in sram_lines)+'\n')
@@ -123,6 +129,8 @@ assert base[0x1478:0x1480]==bytes.fromhex('21fc000016c88a00')
 jmp(0x1478,'p2_goal',8,0x4eb9)
 assert base[0x60a26:0x60a2e].hex()=='22d8229041f8b616'
 jmp(0x60a26,'name_highlight',8,0x4eb9)
+assert base[0x38a4:0x38aa].hex()=='41f881144298'
+jmp(0x38a4,'atlas_screen',6,0x4eb9)
 jmp(0x334,'sram_boot',10,0x4eb9)
 for a,name in [(0xa4b0,'sram_car'),(0x649d6,'sram_car'),(0xaeda,'jingle_title')]:jmp(a,name,6,0x4eb9)
 # Both controllers use the same winner record. Keep native P2 ownership,
