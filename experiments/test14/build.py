@@ -159,6 +159,30 @@ b[0xaf90:0xaf94]=bytes.fromhex('6000001e')
 b[0xaf94:0xaf9c]=bytes.fromhex('4e71')*4
 b[0xaf72:0xaf7a]=bytes.fromhex('4e71')*4
 for a,name in [(0xebaa,'engine_p1'),(0xed08,'engine_p1'),(0xed7e,'engine_p2'),(0xeedc,'engine_p2')]:jmp(a,name,8,0x4eb9)
+# Only the route loader uses these alternative sound/VDP entry points.
+def route_hook(a,old,name):
+ raw=bytes.fromhex(old)
+ assert base[a:a+len(raw)]==raw,(hex(a),base[a:a+len(raw)].hex())
+ jmp(a,name,len(raw),0x4eb9)
+route_hook(0xbf38,'46fc27004eba21c4','map_start')
+route_hook(0xc54a,'21fc0000c6cc809a','map_end')
+route_hook(0xbf56,'4eb8051013fc000000a01c08','map_sound_lock')
+route_hook(0xbf6a,'4eb80526423881f6','map_unlock_flags')
+for a in [0xc076,0xc0d6,0xc12e,0xc192,0xc270]:
+ route_hook(a,'4eb805102d7c954096800004','map_dma_lock')
+for a in [0xc09e,0xc0fe]:
+ route_hook(a,'4eb805264eba'+f'{0xe102-a-6:04x}','map_unlock')
+route_hook(0xc156,'4eb8052641f90000c684','map_unlock_table')
+for a in [0xc1ba,0xc298]:
+ route_hook(a,'4eb8052641f90000c6a8','map_unlock_palette')
+# Eliminate manual sound ticks, including the ones within the VRAM clear.
+for a in range(0xbf40,0xc630,2):
+ if base[a:a+4]==struct.pack('>HH',0x4eba,0xe102-a-2) and a not in (0xc0a2,0xc102):
+  b[a:a+4]=bytes.fromhex('4e714e71')
+
+for a in [0xe05a,0xe076,0xe096,0xe0b0,0xe0c6]:
+ assert base[a:a+4]==struct.pack('>HH',0x4eba,0xe102-a-2)
+ b[a:a+4]=bytes.fromhex('4e714e71')
 # Longword alignment also keeps the TEST13 delta IPS non-shrinking.
 b.extend(bytes((-len(b))%4))
 assert len(b)<0x300000
