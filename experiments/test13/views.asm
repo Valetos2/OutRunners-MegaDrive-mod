@@ -131,3 +131,11 @@ stage_p2_dma:
  move.l #$40000010,4(a6)
  jsr $b806.l
  jmp $526.w
+
+; Crossing the P2 finish changes the car handler, even if the horizon
+; has stopped moving. Invalidate the cached background for two updates
+; so both alternating banks get rebuilt by the current native renderer.
+p2_goal:
+ move.l #$16c8,$ffff8a00.w
+ move.b #2,$ffffacb0.w
+ rts

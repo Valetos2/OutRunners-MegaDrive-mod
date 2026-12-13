@@ -115,6 +115,8 @@ for a,limit,label in [(0x5c9b4,128,'toss_p1'),(0x5f594,264,'toss_p2')]:
  jmp(a,label,6,0x4eb9)
 assert base[0x8044:0x804a]==bytes.fromhex('41f900008054')
 jmp(0x8044,'menu_prompt',6,0x4eb9)
+assert base[0x1478:0x1480]==bytes.fromhex('21fc000016c88a00')
+jmp(0x1478,'p2_goal',8,0x4eb9)
 jmp(0x334,'sram_boot',10,0x4eb9)
 for a,name in [(0xa4b0,'sram_car'),(0x649d6,'sram_car'),(0xaeda,'jingle_title')]:jmp(a,name,6,0x4eb9)
 # Both controllers use the same winner record. Keep native P2 ownership,
