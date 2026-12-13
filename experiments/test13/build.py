@@ -18,7 +18,11 @@ lines=['org $200000','vblank:','cmpi.b #2,$ff827f','bne.s .full','jmp native_vbl
 for player in range(2):
  lines += [f'palette_p{player+1}:']
  for addr,src,count in ([(0xc0480000,0xf1d0,12),(0xc07a0000,0xf1e8,3),(0xc0720000,0xf1ee,3),(0xc03c0000,0xf1f4,2),(0xc01c0000,0xf114,2)] if not player else [(0xc0480000,0xf0f0,12),(0xc07a0000,0xf108,3),(0xc0720000,0xf10e,3),(0xc01c0000,0xf114,2),(0xc03c0000,0xf1f4,2)]):
-  lines += [f'move.l #${addr:08x},4(a6)']+[f'move.w $ffff{src+i*2:04x}.w,(a6)' for i in range(count)]
+  # Four paired CRAM writes per camera keep the large HINT tables at TEST12 offsets.
+  pairs = 2 if count == 12 else int(count == 2)
+  lines += [f'move.l #${addr:08x},4(a6)']
+  lines += [f'move.l $ffff{src+i*4:04x}.w,(a6)' for i in range(pairs)]
+  lines += [f'move.w $ffff{src+i*2:04x}.w,(a6)' for i in range(pairs*2,count)]
  lines += ['bra.w palette_done']
 lines += ['palette_done:','move.l #$7c000002,4(a6)','move.w #$148,(a6)','move.l #$7c080002,4(a6)','move.w #$148,(a6)',
 'move.w #$8174,4(a6)','clr.b $ff8277','setup_frame:',
