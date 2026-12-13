@@ -82,6 +82,10 @@ for name,a,z in [('p1',0xb508,0xb54c),('p2',0xb54c,0xb590)]:
  lines += ['snapshot_'+name+'_dma:']+[f'dc.w ${int.from_bytes(raw[i:i+2],"big"):04x}' for i in range(0,len(raw),2)]+['rts']
 lines += ['main_tail:','jsr $d50.w','jmp $34e.w']
 for n in ['sprites','extended','views','controls','cheat','sound','bridge_fix','music','endings']:lines += (source_root/f'{n}.asm').read_text().splitlines()
+caption = 'X - DELETE SAVE'
+font = {' ':0, '-':0x8029, **{chr(65+i):0x800b+i for i in range(26)}}
+assert len(caption)==15
+lines[lines.index(' dc.w @DELETE_CAPTION@')] = ' dc.w '+','.join(f'${font[ch]:04x}' for ch in caption)
 # SRAM routines execute below 2MB while the upper ROM is banked out.
 sram_lines=['org $68000']+(source_root/'sram.asm').read_text().splitlines()
 (build_dir/'sram_low.asm').write_text('\n'.join(l if l.endswith(':') or ' equ ' in l else ' '+l for l in sram_lines)+'\n')
@@ -109,6 +113,8 @@ def jmp(a,name,n=6,op=0x4ef9):b[a:a+n]=struct.pack('>HI',op,syms[name])+b'\x4e\x
 for a,limit,label in [(0x5c9b4,128,'toss_p1'),(0x5f594,264,'toss_p2')]:
  assert base[a:a+6]==struct.pack('>HHH',0x0c6d,limit,40)
  jmp(a,label,6,0x4eb9)
+assert base[0x8044:0x804a]==bytes.fromhex('41f900008054')
+jmp(0x8044,'menu_prompt',6,0x4eb9)
 jmp(0x334,'sram_boot',10,0x4eb9)
 for a,name in [(0xa4b0,'sram_car'),(0x649d6,'sram_car'),(0xaeda,'jingle_title')]:jmp(a,name,6,0x4eb9)
 # Both controllers use the same winner record. Keep native P2 ownership,
