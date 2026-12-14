@@ -11,28 +11,54 @@ crowd_y:
  cmpi.l #420,d1
  bhi.s .project
  divu.w #14,d1
+ ; TEST10/11 country captures used a 30-line horizon. Preserve the
+ ; fraction of the road between that horizon and the HUD, per viewport.
+ move.l a0,-(sp)
+ lea crowd_limit(pc),a0
+ mulu.w #88,d1
+ adda.w d1,a0
+ move.w $ffffaa18.w,d1
+ tst.b $ffff8271.w
+ beq.s .h
+ move.w $ffffac18.w,d1
+ subi.w #112,d1
+.h:
+ cmpi.w #87,d1
+ bls.s .valid
+ moveq #30,d1
+.valid:
  moveq #0,d2
- move.b crowd_limit(pc,d1.w),d2
+ move.b (a0,d1.w),d2
+ movea.l (sp)+,a0
+ tst.w d2
  beq.s .project
- muls.w #200,d0
- divs.w #88,d0
+ move.l a0,-(sp)
+ lea projected_zero(pc),a0
+ add.w d0,d0
+ move.w (a0,d0.w),d0
+ movea.l (sp)+,a0
  cmp.w d2,d0
  ble.s .finish
  move.w d2,d0
  bra.s .finish
 .project:
- muls.w #200,d0
- divs.w #88,d0
+ move.l a0,-(sp)
+ lea projected_zero(pc),a0
+ add.w d0,d0
+ move.w (a0,d0.w),d0
+ movea.l (sp)+,a0
 .finish:
  addi.w #128,d0
  movem.l (sp)+,d1-d2
  rts
 crowd_limit:
- dc.b 0,0,0,0,0,0,0,0,0,0,0,108,119,116,119,120
- dc.b 0,0,0,0,0,0,0,0,0,0,120,119,119,119,108,0
+ @DEPTH@
 sleigh_y:
- muls.w #200,d0
- divs.w #88,d0
+ move.l a0,-(sp)
+ lea projected_zero(pc),a0
+ add.w d0,d0
+ move.w (a0,d0.w),d0
+ movea.l (sp)+,a0
  addi.w #128,d0
  tst.b $ff8271
  bne.s .other

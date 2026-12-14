@@ -1,3 +1,42 @@
+; Restore the saved pause text as usual, except for an isolated arrow
+; in the CPU box. Never blank a label, a real P2 prompt or either timer.
+restore_hud:
+ bsr.s .native
+ btst #1,$ffff81ef.w
+ beq.s .done
+ lea $ffffed24.w,a0
+ cmpi.l #$40ef40c1,(a0)
+ bne.s .done
+ cmpi.l #$40f140c2,$80(a0)
+ bne.s .done
+ cmpi.l #$50ef40c3,$100(a0)
+ bne.s .done
+ moveq #6,d0
+.scan:
+ cmpi.w #$40ef,4(a0)
+ bne.s .done
+ cmpi.w #$40f1,$84(a0)
+ bne.s .done
+ cmpi.w #$50ef,$104(a0)
+ bne.s .done
+ addq.l #2,a0
+ dbra d0,.scan
+ move.w #$40ef,$ffffed26.w
+ move.w #$40f1,$ffffeda6.w
+ move.w #$50ef,$ffffee26.w
+.done:
+ rts
+.native:
+ move.w #5,d0
+.copy:
+ move.l (a0)+,(a1)
+ move.l (a0)+,4(a1)
+ move.l (a0)+,8(a1)
+ move.l (a0)+,12(a1)
+ move.w (a0)+,16(a1)
+ lea 128(a1),a1
+ dbra d0,.copy
+ rts
 change_view:
  movem.l d0-d7/a0-a6,-(sp)
  move.w sr,-(sp)
@@ -138,4 +177,18 @@ stage_p2_dma:
 p2_goal:
  move.l #$16c8,$ffff8a00.w
  move.b #2,$ffffacb0.w
+ rts
+
+; The final native demo update has selected bank B. Freeze the lower
+; viewport in both banks before the title fade alternates them again.
+demo_lock:
+ movem.l d0/a0-a1,-(sp)
+ lea $fffffac0.w,a0
+ lea $fffff3c0.w,a1
+ moveq #87,d0
+.copy:
+ move.l (a0)+,(a1)+
+ dbra d0,.copy
+ movem.l (sp)+,d0/a0-a1
+ bset #0,$ffff81f0.w
  rts

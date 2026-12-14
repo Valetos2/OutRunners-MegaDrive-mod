@@ -1,3 +1,13 @@
+; The flag sweep is a separate road event from the checkpoint music.
+flags_sound:
+ move.b #$29,d0
+ tst.b $b4(a5)
+ bne.w local_p2
+ bra.w local_p1
+demo_audio:
+ move.b #2,$ff827f
+ move.l #$a4f0,$ffff809a.w
+ rts
 collision_sound:
  bsr audio_a3
  bne.s .done

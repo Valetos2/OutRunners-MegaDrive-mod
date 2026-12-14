@@ -56,6 +56,8 @@ extended_keys:
  bne.s .race
  tst.b $ffb714
  beq.s .race
+ cmpi.b #3,$ffffb715.w
+ bne.s .race
  btst #2,d1
  beq.w .done
  move.l a1,-(sp)
@@ -108,11 +110,15 @@ menu_progress:
 ; Title VBlank, after initial VSRAM. Refresh while visible because the title also clears plane A.
 menu_prompt:
  movem.l d0-d2/a0-a1,-(sp)
+ jsr title_wait
  moveq #0,d2
  cmpi.l #$76b2,$ff809a
  bne.s .check
  tst.b $ffb714
  beq.s .check
+ ; Phase 3 publishes the three captions at the same VBlank.
+ cmpi.b #3,$ffffb715.w
+ bne.s .check
  tst.b $ff827b
  beq.s .check
  bsr.w menu_progress
@@ -125,6 +131,20 @@ menu_prompt:
  bne.s .exit
 .draw:
  move.b d2,$ff8276
+ ; Stage 3 uploads $FF5980 to $C000 after this hook. Write the
+ ; caption into that same map so it participates in the menu transition.
+ cmpi.w #3,$ffffb6fc.w
+ bne.s .direct
+ lea $ff5a02.l,a1
+ lea .caption(pc),a0
+ moveq #14,d0
+.map:
+ move.w (a0)+,d1
+ and.w d2,d1
+ move.w d1,(a1)+
+ dbra d0,.map
+ bra.s .exit
+.direct:
  move.l #$40820003,4(a6)
  tst.b d2
  beq.s .blank

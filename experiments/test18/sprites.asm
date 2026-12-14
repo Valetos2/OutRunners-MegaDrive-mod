@@ -157,8 +157,11 @@ project_y:
  beq.w sleigh_y
  tst.b $ff8270
  bne.w ending_y
- muls.w #200,d0
- divs.w #88,d0
+ move.l a0,-(sp)
+ lea projected_zero(pc),a0
+ add.w d0,d0
+ move.w (a0,d0.w),d0
+ movea.l (sp)+,a0
  addi.w #128,d0
  tst.b $ff8270
  bne.s .lift
@@ -251,6 +254,28 @@ ending_y:
 
 ; The second bank uses idle space in the split-mode HInterrupt program.
 ; Native mode rebuilds that program and always writes to the original SAT.
+sprite_counts:
+ move.w #$60,d5
+ move.w #$220,d6
+ move.w #$4f,d7
+ moveq #3,d4
+ cmpi.l #$b498,$ffff808c.w
+ beq.s .race_mask
+ cmpi.l #$b9e8,$ffff808c.w
+ bne.s .done
+.race_mask:
+ cmpi.b #2,$ffff827f.w
+ bne.s .done
+ ; Mirror the native pair of masking sprites for the lower 24 HUD lines.
+ ; Account for both in the existing 80-sprite budget and link numbering.
+ move.l #$01480203,(a0)+
+ move.l #1,(a0)+
+ move.l #$01480204,(a0)+
+ clr.l (a0)+
+ move.b #2,$ffff8106.w
+ moveq #5,d4
+.done:
+ rts
 sprite_begin:
  clr.b $ff8106
  lea $ffff8290.w,a0

@@ -1,17 +1,21 @@
-; After SEGA has faded, before $769E starts the title track.
+; Shared boot / attract / results / credits entry, after the font DMA
+; and region check. Use the original level-6 sound tail even while
+; constructing the screen. No H interrupts or racing video callbacks.
 atlas_screen:
- move.w #$2700,sr
- tst.b $ff827c
- bne.w .resume
- movem.l d0-d7/a0-a5,-(sp)
+ ; Keep the small system stack free for the VBlank interrupt.
+ movem.l d0-d7/a0-a5,$ff7a00
+ move.l $ffff808c.w,-(sp)
+ move.l #atlas_vint,$ffff808c.w
  move.w #$8004,4(a6)
  move.w #$8134,4(a6)
+ jsr $884.w
+ btst #7,$ffff8080.w
+ bne.w .skip
+ move.w #$2500,sr
  move.w #$8f02,4(a6)
  ; Temporary tables in unused VRAM. Leave the SEGA and title data alone.
  move.l #$82208405,4(a6)
  move.l #$854c8d27,4(a6)
- move.l #$00000010,4(a6)
- move.l (a6),d6
  move.l #$40000010,4(a6)
  move.l #0,(a6)
  move.l #$c0000000,4(a6)
@@ -71,8 +75,7 @@ atlas_screen:
  move.w #$8174,4(a6)
  move.w #300,d7
 .loop:
- jsr $884.w
- btst #7,$ffff8080.w
+ tst.b $ffff827c.w
  bne.s .skip
 .visible:
  move.w 4(a6),d0
@@ -82,10 +85,6 @@ atlas_screen:
  move.w 4(a6),d0
  btst #3,d0
  beq.s .blank
- ; Keep a returning race's fade clock running during the extra screen.
- jsr $510.w
- addq.b #1,$a01c3f
- jsr $526.w
  move.w #300,d0
  sub.w d7,d0
  move.w d7,d5
@@ -109,31 +108,33 @@ atlas_screen:
  move.w #0,(a6)
  bra.s .done
 .skip:
- move.b #1,$ffff827c.w
+ move.b #2,$ffff827c.w
 .done:
  move.w #$8134,4(a6)
- move.l #$40000010,4(a6)
- move.l d6,(a6)
- move.l #$c0000000,4(a6)
- move.l #$02220000,(a6)
- move.w #$eee,(a6)
- move.l #$48000001,4(a6)
- move.w #$11ff,d1
- moveq #0,d0
-.erase:
- move.l d0,(a6)
- dbra d1,.erase
+ move.l #$c0040000,4(a6)
+ move.w #0,(a6)
+ jsr $1052.w
+ move.w #$2700,sr
  jsr $884.w
  btst #7,$ffff8080.w
  beq.s .released
- move.b #1,$ffff827c.w
+ move.b #2,$ffff827c.w
 .released:
- move.l #$82308407,4(a6)
- move.l #$855e8d2e,4(a6)
- move.w #$8174,4(a6)
- movem.l (sp)+,d0-d7/a0-a5
-.resume:
- clr.w $ffffb796.w
- jmp $71f0.w
+ jsr $1088.w
+ move.l (sp)+,$ffff808c.w
+ movem.l $ff7a00,d0-d7/a0-a5
+ lea $ffff8114.w,a0
+ clr.l (a0)+
+ rts
 .shades:
  dc.w $444,$888,$ccc,$eee
+
+; The native VBlank prologue already saved the registers. Do not disturb
+; the VDP latch while the main thread is streaming QR tiles.
+atlas_vint:
+ jsr $884.w
+ btst #7,$ffff8080.w
+ beq.s .tick
+ move.b #2,$ffff827c.w
+.tick:
+ jmp map_vint
